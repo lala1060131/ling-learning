@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公民與社會｜翎庭學霸養成系統</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+:root{
+  --bg-deep:#0d0f1f;--bg-card:#141628;--bg-hover:#1e2140;
+  --blue-1:#3b82f6;--blue-2:#60a5fa;--blue-dark:#1e3a8a;--blue-glow:rgba(59,130,246,0.25);
+  --gold-1:#f59e0b;--gold-light:#fde68a;
+  --purple-1:#7c3aed;
+  --text-primary:#f0f4ff;--text-secondary:#7b90b8;
+  --border:rgba(59,130,246,0.2);--border-blue:rgba(59,130,246,0.35);
+  --success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg-deep);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(59,130,246,0.1) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(124,58,237,0.06) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:240px;background:rgba(20,22,40,0.97);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform 0.3s ease;overflow-y:auto;}
+.sidebar-header{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.back-btn{display:flex;align-items:center;gap:8px;color:var(--text-secondary);text-decoration:none;font-size:0.82rem;margin-bottom:16px;transition:color 0.2s;}
+.back-btn:hover{color:var(--gold-1);}
+.subject-label{font-size:1rem;font-weight:900;color:var(--blue-1);letter-spacing:0.05em;}
+.subject-sub{font-size:0.72rem;color:var(--text-secondary);}
+.nav-section{padding:16px 12px 8px;font-size:0.68rem;color:var(--text-secondary);letter-spacing:0.12em;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.88rem;color:var(--text-secondary);margin:2px 8px;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary);}
+.nav-item.active{background:rgba(59,130,246,0.15);color:var(--blue-1);border-left:3px solid var(--blue-1);}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.progress-mini{font-size:0.75rem;color:var(--text-secondary);margin-bottom:6px;}
+.progress-bar-sm{background:rgba(255,255,255,0.08);border-radius:99px;height:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue-dark),var(--blue-1));transition:width 0.5s ease;}
+
+.main{margin-left:240px;flex:1;padding:28px 32px;}
+.mobile-header{display:none;background:rgba(20,22,40,0.97);border-bottom:1px solid var(--border);padding:14px 16px;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.hamburger{background:none;border:none;color:var(--text-primary);font-size:1.3rem;cursor:pointer;padding:4px;}
+.mobile-title{font-size:1rem;font-weight:700;color:var(--blue-1);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90;}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:16px;}
+  .mobile-header{display:flex;}
+  .overlay.show{display:block;}
+}
+
+.page{display:none;}.page.active{display:block;}
+.page-header{margin-bottom:28px;}
+.page-title{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:900;margin-bottom:6px;}
+.page-title span{color:var(--blue-1);}
+.page-desc{font-size:0.85rem;color:var(--text-secondary);}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.card-title{font-size:0.8rem;color:var(--gold-1);letter-spacing:0.12em;font-weight:700;margin-bottom:16px;}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.stat-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--blue-1),var(--gold-1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:4px;}
+
+.today-banner{background:linear-gradient(135deg,rgba(59,130,246,0.12),rgba(124,58,237,0.08));border:1px solid var(--border-blue);border-radius:16px;padding:24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;}
+.today-month{font-size:0.7rem;color:var(--blue-1);letter-spacing:0.1em;}
+.today-day{font-size:2.4rem;font-weight:900;line-height:1;}
+.today-weekday{font-size:0.72rem;color:var(--text-secondary);}
+.today-subject{font-size:1rem;font-weight:700;color:var(--blue-1);margin-bottom:4px;}
+.today-task{font-size:0.85rem;color:var(--text-secondary);}
+
+.task-list{display:flex;flex-direction:column;gap:10px;}
+.task-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.task-item:hover{border-color:var(--border-blue);background:rgba(59,130,246,0.05);}
+.task-item.done{opacity:0.6;}
+.task-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border-blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;}
+.task-item.done .task-check{background:var(--success);border-color:var(--success);}
+.task-text{flex:1;font-size:0.9rem;}
+.task-item.done .task-text{text-decoration:line-through;color:var(--text-secondary);}
+.task-badge{font-size:0.7rem;padding:3px 8px;border-radius:99px;background:rgba(59,130,246,0.15);color:var(--blue-1);}
+
+.unit-list-top{display:flex;flex-direction:column;gap:12px;}
+.unit-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.unit-card-header{padding:18px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background 0.2s;}
+.unit-card-header:hover{background:var(--bg-hover);}
+.unit-num{width:36px;height:36px;border-radius:10px;background:rgba(59,130,246,0.15);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:var(--blue-1);flex-shrink:0;}
+.unit-info-main{flex:1;}
+.unit-name-main{font-size:0.95rem;font-weight:700;margin-bottom:3px;}
+.unit-prog{font-size:0.72rem;color:var(--text-secondary);}
+.unit-arrow{color:var(--text-secondary);transition:transform 0.3s;}
+.unit-card.open .unit-arrow{transform:rotate(90deg);}
+.unit-bar{height:3px;background:rgba(255,255,255,0.06);}
+.unit-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue-dark),var(--blue-1));transition:width 0.5s;}
+.sub-list{padding:0 16px 16px;display:none;flex-direction:column;gap:8px;}
+.unit-card.open .sub-list{display:flex;}
+.sub-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:10px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.sub-item:hover{border-color:var(--border-blue);background:rgba(59,130,246,0.05);}
+.sub-status{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;}
+.sub-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.sub-reading{background:rgba(245,158,11,0.15);color:var(--gold-1);}
+.sub-done{background:rgba(16,185,129,0.15);color:var(--success);}
+.sub-info{flex:1;}
+.sub-name{font-size:0.88rem;font-weight:500;margin-bottom:2px;}
+.sub-meta{font-size:0.7rem;color:var(--text-secondary);}
+.sub-score{font-size:0.75rem;font-weight:700;color:var(--success);}
+
+.reading-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.reading-back{background:none;border:1px solid var(--border);color:var(--text-secondary);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-family:inherit;transition:all 0.2s;}
+.reading-back:hover{border-color:var(--blue-1);color:var(--blue-1);}
+.reading-chapter-label{font-size:0.8rem;color:var(--text-secondary);}
+.reading-title{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:900;margin-bottom:20px;}
+.reading-title span{color:var(--blue-1);}
+.reading-content{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;line-height:1.9;}
+.reading-content h3{font-size:1rem;color:var(--gold-1);margin:20px 0 10px;font-weight:700;}
+.reading-content h3:first-child{margin-top:0;}
+.reading-content p{font-size:0.9rem;margin-bottom:12px;}
+.reading-content strong{color:var(--blue-2);}
+.reading-content ul,.reading-content ol{padding-left:20px;margin-bottom:12px;}
+.reading-content li{font-size:0.9rem;margin-bottom:6px;}
+.key-term{display:inline-block;background:rgba(59,130,246,0.12);border:1px solid var(--border-blue);color:var(--blue-2);padding:1px 8px;border-radius:6px;font-size:0.82rem;margin:2px;}
+.reading-confirm{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.25);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:16px;}
+.reading-confirm input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:var(--blue-1);}
+.reading-confirm label{font-size:0.9rem;cursor:pointer;}
+.unlock-btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.3s;background:linear-gradient(135deg,var(--blue-dark),var(--blue-1));color:white;display:none;}
+.unlock-btn.show{display:block;}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--blue-glow);}
+
+.quiz-select{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.quiz-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.quiz-card:hover{border-color:var(--border-blue);transform:translateY(-2px);}
+.quiz-card.locked{opacity:0.5;cursor:not-allowed;}
+.quiz-card.locked:hover{transform:none;border-color:var(--border);}
+.quiz-card-icon{font-size:1.5rem;margin-bottom:10px;}
+.quiz-card-name{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+.quiz-card-meta{font-size:0.72rem;color:var(--text-secondary);}
+.quiz-card-status{margin-top:10px;font-size:0.72rem;padding:3px 8px;border-radius:99px;display:inline-block;}
+.status-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.status-ready{background:rgba(59,130,246,0.15);color:var(--blue-1);}
+.status-passed{background:rgba(16,185,129,0.15);color:var(--success);}
+
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.quiz-info{font-size:0.85rem;color:var(--text-secondary);}
+.quiz-progress-bar{flex:1;max-width:200px;background:rgba(255,255,255,0.08);border-radius:99px;height:6px;margin:0 16px;overflow:hidden;}
+.quiz-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue-dark),var(--blue-1));transition:width 0.3s;}
+.quiz-num{font-size:0.85rem;color:var(--blue-1);font-weight:700;}
+.question-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;}
+.q-text{font-size:1rem;line-height:1.7;margin-bottom:24px;font-weight:500;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-size:0.9rem;}
+.option:hover:not(.disabled){border-color:var(--border-blue);background:rgba(59,130,246,0.05);}
+.option.correct{border-color:var(--success);background:rgba(16,185,129,0.1);}
+.option.wrong{border-color:var(--danger);background:rgba(239,68,68,0.1);}
+.option.disabled{cursor:not-allowed;}
+.opt-label{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;}
+.option.correct .opt-label{background:var(--success);color:white;}
+.option.wrong .opt-label{background:var(--danger);color:white;}
+.explain-box{background:rgba(59,130,246,0.06);border:1px solid rgba(59,130,246,0.2);border-radius:12px;padding:16px;margin-top:12px;font-size:0.85rem;line-height:1.6;display:none;}
+.explain-box.show{display:block;}
+.explain-title{color:var(--blue-1);font-weight:700;margin-bottom:6px;}
+.quiz-btn{padding:12px 28px;border-radius:10px;border:none;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--blue-dark),var(--blue-1));color:white;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--blue-glow);}
+.btn-secondary{background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--border);}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;}
+
+.result-card{text-align:center;padding:40px 24px;}
+.result-score{font-size:4rem;font-weight:900;margin-bottom:8px;}
+.result-pass{color:var(--success);}
+.result-fail{color:var(--danger);}
+.result-msg{font-size:1.1rem;margin-bottom:24px;color:var(--text-secondary);}
+.result-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto 28px;}
+.result-item{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;}
+.result-item-num{font-size:1.4rem;font-weight:900;color:var(--blue-1);}
+.result-item-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:2px;}
+
+.wrong-list{display:flex;flex-direction:column;gap:12px;}
+.wrong-item{background:var(--bg-card);border:1px solid var(--border-blue);border-radius:14px;padding:18px;}
+.wrong-from{font-size:0.72rem;color:var(--blue-1);margin-bottom:8px;}
+.wrong-q{font-size:0.9rem;margin-bottom:10px;line-height:1.5;}
+.wrong-answer{font-size:0.82rem;color:var(--success);}
+.wrong-retry-btn{background:rgba(59,130,246,0.1);border:1px solid var(--border-blue);color:var(--blue-1);padding:6px 14px;border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:inherit;margin-top:10px;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-secondary);}
+
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.video-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.video-card:hover{border-color:var(--border-blue);transform:translateY(-2px);}
+.video-thumb{background:linear-gradient(135deg,var(--blue-dark),rgba(124,58,237,0.4));height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.video-info{padding:14px;}
+.video-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;color:var(--text-primary);}
+.video-unit{font-size:0.72rem;color:var(--blue-1);}
+.video-duration{font-size:0.7rem;color:var(--text-secondary);margin-top:6px;}
+
+.up-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.up-name{flex:1;color:var(--text-secondary);font-size:0.78rem;}
+.up-bar{flex:2;background:rgba(255,255,255,0.06);border-radius:99px;height:5px;overflow:hidden;}
+.up-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue-dark),var(--blue-1));}
+.up-pct{width:32px;text-align:right;font-size:0.72rem;color:var(--blue-1);}
+
+.calendar-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.cal-title{font-size:1rem;font-weight:700;}
+.cal-nav{background:none;border:1px solid var(--border);color:var(--text-secondary);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;}
+.cal-nav:hover{border-color:var(--blue-1);color:var(--blue-1);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-label{text-align:center;font-size:0.7rem;color:var(--text-secondary);padding:4px 0;font-weight:700;}
+.cal-day{text-align:center;padding:6px 2px;border-radius:8px;font-size:0.8rem;color:var(--text-secondary);}
+.cal-day.current-month{color:var(--text-primary);}
+.cal-day.today{background:rgba(59,130,246,0.2);color:var(--blue-1);font-weight:700;}
+.cal-day.study-day{background:rgba(59,130,246,0.1);color:var(--blue-2);}
+.cal-day.scheduled{border:1px solid var(--border-blue);}
+.cal-legend{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-secondary);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+.site-footer{text-align:center;padding:24px;border-top:1px solid var(--border);margin-top:auto;font-size:0.72rem;color:var(--text-secondary);}
+.notif{position:fixed;top:20px;right:20px;background:var(--bg-card);border:1px solid var(--border-blue);border-radius:12px;padding:14px 18px;font-size:0.85rem;z-index:999;transform:translateX(120%);transition:transform 0.3s ease;max-width:280px;}
+.notif.show{transform:translateX(0);}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <a href="index.html" class="back-btn">← 返回首頁</a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.6rem;">⚖️</span>
+      <div><div class="subject-label">公民與社會</div><div class="subject-sub">龍騰版｜高一上</div></div>
+    </div>
+  </div>
+  <div class="nav-section">主選單</div>
+  <div class="nav-item active" onclick="showPage('overview')"><span class="nav-icon">🏠</span>今日總覽</div>
+  <div class="nav-item" onclick="showPage('tasks')"><span class="nav-icon">✅</span>每日任務</div>
+  <div class="nav-item" onclick="showPage('units')"><span class="nav-icon">📖</span>單元導覽</div>
+  <div class="nav-item" onclick="showPage('quiz')"><span class="nav-icon">✏️</span>開始測驗</div>
+  <div class="nav-item" onclick="showPage('wrong')"><span class="nav-icon">❌</span>錯題本</div>
+  <div class="nav-item" onclick="showPage('videos')"><span class="nav-icon">▶️</span>影片資源</div>
+  <div class="nav-section">報表</div>
+  <div class="nav-item" onclick="showPage('report')"><span class="nav-icon">📊</span>學習報表</div>
+  <div class="nav-item" onclick="showPage('calendar')"><span class="nav-icon">📅</span>學習日曆</div>
+  <div class="sidebar-footer">
+    <div class="progress-mini" id="sidebarProg">整體進度 0%</div>
+    <div class="progress-bar-sm"><div class="progress-fill" id="sidebarFill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<div class="mobile-header">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-title">⚖️ 公民與社會</div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+<div class="page active" id="page-overview">
+  <div class="page-header"><div class="page-title">今日<span>總覽</span></div><div class="page-desc">掌握今天的學習狀況</div></div>
+  <div class="today-banner">
+    <div style="text-align:center;flex-shrink:0;">
+      <div class="today-month" id="todayMonth">--月</div>
+      <div class="today-day" id="todayDay">--</div>
+      <div class="today-weekday" id="todayWeekday">---</div>
+    </div>
+    <div>
+      <div class="today-subject" id="todaySubject">載入中...</div>
+      <div class="today-task" id="todayTask"></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="ovStudyDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovCompleted">0/7</div><div class="stat-lbl">完成子單元</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovAvgScore">-</div><div class="stat-lbl">平均分數</div></div>
+  </div>
+  <div class="card"><div class="card-title">📋 近期未完成</div><div id="pendingList" class="task-list"></div></div>
+</div>
+
+<div class="page" id="page-tasks">
+  <div class="page-header"><div class="page-title">每日<span>任務</span></div><div class="page-desc">今天要完成的學習清單</div></div>
+  <div class="card"><div class="card-title">📅 本週公民課表（週五）</div><div class="task-list" id="taskList"></div></div>
+</div>
+
+<div class="page" id="page-units">
+  <div class="page-header"><div class="page-title">單元<span>導覽</span></div><div class="page-desc">點選大單元展開，選擇子單元開始學習</div></div>
+  <div class="unit-list-top" id="unitListTop"></div>
+</div>
+
+<div class="page" id="page-reading">
+  <div class="reading-nav">
+    <button class="reading-back" onclick="showPage('units')">← 返回單元</button>
+    <span class="reading-chapter-label" id="readingChapterLabel"></span>
+  </div>
+  <div class="reading-title" id="readingTitle"></div>
+  <div class="reading-content" id="readingContent"></div>
+  <div class="reading-confirm" id="readingConfirm">
+    <input type="checkbox" id="readCheck" onchange="checkReadConfirm()">
+    <label for="readCheck">我已仔細閱讀以上重點整理，準備好解鎖題庫了！</label>
+  </div>
+  <button class="unlock-btn" id="unlockBtn" onclick="unlockQuiz()">🔓 解鎖題庫，開始作答！</button>
+</div>
+
+<div class="page" id="page-quiz">
+  <div class="page-header"><div class="page-title">開始<span>測驗</span></div><div class="page-desc">選擇要測驗的單元</div></div>
+  <div class="quiz-select" id="quizSelect"></div>
+</div>
+
+<div class="page" id="page-quizing">
+  <div class="quiz-header">
+    <div class="quiz-info" id="quizLabel">第1題</div>
+    <div class="quiz-progress-bar"><div class="quiz-prog-fill" id="quizProgFill" style="width:0%"></div></div>
+    <div class="quiz-num" id="quizCounter">1/5</div>
+  </div>
+  <div class="question-card">
+    <div class="q-text" id="questionText"></div>
+    <div class="options" id="optionsList"></div>
+    <div class="explain-box" id="explainBox"><div class="explain-title">💡 解析</div><div id="explainText"></div></div>
+  </div>
+  <div class="btn-row">
+    <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">放棄測驗</button>
+    <button class="quiz-btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">下一題 →</button>
+  </div>
+</div>
+
+<div class="page" id="page-result">
+  <div class="card result-card">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-detail">
+      <div class="result-item"><div class="result-item-num" id="resultCorrect">0</div><div class="result-item-lbl">答對題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultTotal">0</div><div class="result-item-lbl">總題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultPct">0%</div><div class="result-item-lbl">正確率</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center;gap:12px;">
+      <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">返回測驗列表</button>
+      <button class="quiz-btn btn-primary" id="retryBtn" onclick="retryWrong()">重新作答錯題</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-wrong">
+  <div class="page-header"><div class="page-title">錯題<span>本</span></div><div class="page-desc">複習答錯的題目</div></div>
+  <div id="wrongList"></div>
+</div>
+
+<div class="page" id="page-videos">
+  <div class="page-header"><div class="page-title">影片<span>資源</span></div><div class="page-desc">公民與社會YouTube教學影片</div></div>
+  <div class="video-grid" id="videoGrid"></div>
+</div>
+
+<div class="page" id="page-report">
+  <div class="page-header"><div class="page-title">學習<span>報表</span></div><div class="page-desc">追蹤整體學習狀況</div></div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="rpDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpUnits">0/7</div><div class="stat-lbl">完成子單元</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpScore">-</div><div class="stat-lbl">平均正確率</div></div>
+  </div>
+  <div class="card"><div class="card-title">📈 各單元進度</div><div id="reportUnitList"></div></div>
+</div>
+
+<div class="page" id="page-calendar">
+  <div class="page-header"><div class="page-title">學習<span>日曆</span></div><div class="page-desc">7/1 - 8/31 暑假衝刺計畫</div></div>
+  <div class="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="prevMonth()">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="cal-nav" onclick="nextMonth()">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.4)"></div>已學習</div>
+      <div class="legend-item"><div class="legend-dot" style="border:1px solid rgba(59,130,246,0.5)"></div>預定課程</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.2)"></div>今天</div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">Designed by CHIEN, HSIAO-CHUAN｜版權所有 © 2026</div>
+</main>
+</div>
+<div class="notif" id="notif"></div>
+
+<script>
+// ============================================================
+// 龍騰版高一公民與社會 - 第一冊（高一上）
+// 第一單元：個人、社會與文化（3子單元）
+// 第二單元：政治與民主（4子單元）
+// ============================================================
+const UNITS=[
+  {id:'u1',name:'第一單元：個人、社會與文化',icon:'👤',subs:[
+    {id:'u1-1',name:'1-1 個人與社會的關係',type:'section'},
+    {id:'u1-2',name:'1-2 社會化與自我發展',type:'section'},
+    {id:'u1-3',name:'1-3 文化的特質與變遷',type:'section'},
+    {id:'u1-ex',name:'第一單元 章末測驗',type:'exam'}
+  ]},
+  {id:'u2',name:'第二單元：政治與民主',icon:'🏛️',subs:[
+    {id:'u2-1',name:'2-1 政治與國家',type:'section'},
+    {id:'u2-2',name:'2-2 民主政治的理念',type:'section'},
+    {id:'u2-3',name:'2-3 憲政與人權保障',type:'section'},
+    {id:'u2-4',name:'2-4 台灣的民主發展',type:'section'},
+    {id:'u2-ex',name:'第二單元 章末測驗',type:'exam'}
+  ]}
+];
+
+const TOTAL_SECTIONS=7;
+
+const READING={
+  'u1-1':{title:'1-1 個人與社會的關係',chapter:'第一單元',content:`
+<h3>一、人是社會的動物</h3>
+<p>亞里斯多德說「人是社會的動物（Political Animal）」，人類天生需要群體生活，無法離群索居。個人在社會中成長、發展自我，社會也需要個人的參與才能運作。</p>
+
+<h3>二、社會的定義與組成</h3>
+<p><span class="key-term">社會</span>：一群擁有共同文化、持續互動的人所組成的群體。</p>
+<p>社會的基本單位：<strong>家庭</strong>（最基本的社會制度）。其他社會組成：學校、宗教組織、政府、經濟組織、媒體等。</p>
+
+<h3>三、社會地位與角色</h3>
+<p><span class="key-term">社會地位（Social Status）</span>：個人在社會結構中所佔的位置。</p>
+<ul>
+<li><strong>先賦地位</strong>：與生俱來，不能自行選擇。例：性別、家庭出身、種族</li>
+<li><strong>自致地位</strong>：透過個人努力取得。例：職業、學歷、成就</li>
+</ul>
+<p><span class="key-term">社會角色</span>：對特定社會地位所期待的行為模式。例：「老師」這個地位，社會期待其扮演「傳道授業解惑」的角色。</p>
+<p><strong>角色衝突</strong>：一個人同時擁有多重角色，要求彼此矛盾。例：職業婦女同時要扮演「好媽媽」和「好員工」的角色。</p>
+
+<h3>四、社會互動的形式</h3>
+<ul>
+<li><strong>合作</strong>：為共同目標共同努力</li>
+<li><strong>競爭</strong>：為有限資源相互角逐</li>
+<li><strong>衝突</strong>：雙方利益不相容，產生對立</li>
+<li><strong>順應</strong>：接受對方立場，減少衝突</li>
+</ul>
+
+<h3>五、社會結構</h3>
+<p>社會結構是社會中各種關係、地位、角色的相對穩定模式。社會制度（家庭、教育、宗教、政治、經濟）是社會結構的核心支柱。</p>
+`},
+  'u1-2':{title:'1-2 社會化與自我發展',chapter:'第一單元',content:`
+<h3>一、社會化的定義</h3>
+<p><span class="key-term">社會化（Socialization）</span>：個人從出生到死亡，透過與他人互動，學習社會的文化、規範、價值觀，成為社會成員的終身過程。</p>
+
+<h3>二、初級社會化與次級社會化</h3>
+<ul>
+<li><strong>初級社會化</strong>：幼年時期，主要在家庭中進行，學習語言、基本規範、情感連結。影響最深遠。</li>
+<li><strong>次級社會化</strong>：進入學校、職場、宗教等機構後的社會化。</li>
+</ul>
+
+<h3>三、重要的社會化機構</h3>
+<ul>
+<li><strong>家庭</strong>：最重要的初級社會化機構，提供安全感與基本規範</li>
+<li><strong>學校</strong>：正式傳授知識、技能和公民規範</li>
+<li><strong>同儕團體</strong>：青少年時期最具影響力，提供認同感與歸屬感</li>
+<li><strong>大眾媒體</strong>：現代最強大的社會化力量，24小時塑造價值觀</li>
+<li><strong>宗教</strong>：傳遞道德規範與生命意義</li>
+</ul>
+
+<h3>四、自我概念的發展</h3>
+<p><strong>米德（G.H. Mead）</strong>的「鏡中自我」：我們透過想像別人如何看待我們，來建立自我概念。自我不是天生的，而是在社會互動中逐漸形成的。</p>
+<p>自我概念的兩個面向：
+<ul>
+<li><strong>「主我（I）」</strong>：自發性、主動、創造性的我</li>
+<li><strong>「客我（Me）」</strong>：被社會化的我，反映社會期待</li>
+</ul>
+</p>
+
+<h3>五、再社會化</h3>
+<p><span class="key-term">再社會化</span>：成年後學習全新的價值觀和行為模式，以適應新的社會角色或環境。例：移民學習新文化、轉換職業、宗教改宗。</p>
+<p>極端形式：全控機構（監獄、軍隊）透過強制手段改造個人身分認同。</p>
+`},
+  'u1-3':{title:'1-3 文化的特質與變遷',chapter:'第一單元',content:`
+<h3>一、文化的定義</h3>
+<p><span class="key-term">文化</span>：一個社會中，人們所共享的生活方式、信念、價值觀、習俗、語言和物質產品的總和。文化是後天習得的（非遺傳），是人類社會的核心特徵。</p>
+
+<h3>二、文化的組成</h3>
+<ul>
+<li><strong>物質文化</strong>：人類創造的具體物品，如建築、工具、服飾、食物</li>
+<li><strong>非物質文化</strong>：抽象的精神產物，如語言、宗教、道德規範、法律、藝術</li>
+</ul>
+
+<h3>三、文化的特質</h3>
+<ul>
+<li><strong>習得性</strong>：文化透過學習（社會化）傳遞，非天生遺傳</li>
+<li><strong>共享性</strong>：文化是群體成員共同擁有的</li>
+<li><strong>累積性</strong>：文化世代相傳，不斷積累</li>
+<li><strong>動態性</strong>：文化不斷變遷，非靜止不動</li>
+<li><strong>整合性</strong>：文化各部分相互關聯，形成整體</li>
+</ul>
+
+<h3>四、文化變遷的原因</h3>
+<ul>
+<li><strong>發明與創新</strong>：內部產生新的文化元素</li>
+<li><strong>文化接觸（傳播）</strong>：與外來文化接觸而引入新元素</li>
+<li><strong>文化涵化</strong>：兩種文化持續接觸後，互相影響、改變</li>
+</ul>
+
+<h3>五、文化相對主義與文化中心主義</h3>
+<p><span class="key-term">文化相對主義</span>：每種文化在其自身脈絡中有其存在的意義和合理性，應以理解取代評判。是現代跨文化研究的基本態度。</p>
+<p><span class="key-term">文化中心主義（種族中心主義）</span>：以自身文化為標準，評判其他文化為優劣、落後或野蠻。是文化偏見的根源，可能導致種族歧視和文化衝突。</p>
+<p><span class="key-term">文化震撼</span>：初次進入陌生文化環境時，因文化差異產生的焦慮、困惑和不適感。</p>
+`},
+  'u2-1':{title:'2-1 政治與國家',chapter:'第二單元',content:`
+<h3>一、政治的定義</h3>
+<p><span class="key-term">政治</span>：社會中有關<strong>公共事務的決策與資源分配</strong>的過程。政治學家伊斯頓（David Easton）定義政治是「對社會價值的權威性分配」。</p>
+
+<h3>二、國家的要素</h3>
+<p>依照傳統政治學定義，國家必須具備四個要素：</p>
+<ul>
+<li><span class="key-term">人民</span>：組成國家的成員</li>
+<li><span class="key-term">領土</span>：國家行使主權的地理範圍</li>
+<li><span class="key-term">主權</span>：對內最高統治權、對外獨立自主權</li>
+<li><span class="key-term">政府</span>：代表國家行使統治權的機構</li>
+</ul>
+
+<h3>三、主權的內涵</h3>
+<p><strong>對內主權</strong>：國家在其領土範圍內擁有最高統治權，所有組織和個人都必須服從國家法律。</p>
+<p><strong>對外主權</strong>：國家在國際社會中的獨立性，不受他國干涉，可自主決定外交、國防等事務。</p>
+
+<h3>四、政府的正當性（Legitimacy）</h3>
+<p>政府的<span class="key-term">正當性</span>是指人民承認政府有權統治的信念，來源包括：</p>
+<ul>
+<li><strong>民主選舉</strong>：透過自由選舉取得統治授權（現代主流）</li>
+<li><strong>傳統權威</strong>：世襲制度（如君主制）</li>
+<li><strong>法律授權</strong>：依法定程序取得權力</li>
+<li><strong>績效</strong>：提供有效治理和公共服務</li>
+</ul>
+
+<h3>五、政府的功能</h3>
+<ul>
+<li>維持社會秩序（立法、執法、司法）</li>
+<li>提供公共服務（國防、基礎建設、教育、醫療）</li>
+<li>促進社會公正（再分配所得、保障弱勢）</li>
+<li>代表國家對外交往（外交、國防）</li>
+</ul>
+`},
+  'u2-2':{title:'2-2 民主政治的理念',chapter:'第二單元',content:`
+<h3>一、民主的定義</h3>
+<p>民主的字源是希臘文demos（人民）+ kratos（統治），即<strong>「人民統治」</strong>。現代民主的核心原則：<span class="key-term">人民主權</span>——國家的最高權力來自人民的授權。</p>
+
+<h3>二、民主的兩種形式</h3>
+<ul>
+<li><strong>直接民主</strong>：人民直接參與政治決策。適用於小規模社區（如古希臘雅典城邦）。現代形式：公民投票、罷免、創制、複決。</li>
+<li><strong>間接民主（代議民主）</strong>：人民選出代表，由代表行使政治決策權。現代國家主要採用此形式。</li>
+</ul>
+
+<h3>三、民主政治的核心原則</h3>
+<ul>
+<li><span class="key-term">人民主權</span>：一切政治權力來自人民</li>
+<li><span class="key-term">法治</span>：統治者與被統治者皆受法律約束，「法律之前人人平等」</li>
+<li><span class="key-term">權力分立</span>：將立法、行政、司法三權分立，防止權力集中（孟德斯鳩的制衡理論）</li>
+<li><span class="key-term">基本人權保障</span>：憲法保障人民不可剝奪的基本權利</li>
+<li><span class="key-term">政治平等</span>：一人一票，票票等值</li>
+</ul>
+
+<h3>四、多數決與少數保護</h3>
+<p>民主採多數決原則，但必須同時保障少數人的基本權利，避免「多數暴力」。民主不是多數可以任意決定一切，少數人的基本尊嚴和權利不能被多數否決。</p>
+
+<h3>五、公民社會與民主</h3>
+<p><span class="key-term">公民社會</span>：獨立於國家和市場之外，由公民自願組成的各種社會團體（非政府組織、工會、媒體、學術機構等）。公民社會是民主政治的重要支柱，監督政府、倡議政策、保護個人權利。</p>
+`},
+  'u2-3':{title:'2-3 憲政與人權保障',chapter:'第二單元',content:`
+<h3>一、憲法的地位與功能</h3>
+<p><span class="key-term">憲法</span>是國家的根本大法，具有最高法律效力，其他所有法律不得與憲法牴觸。</p>
+<p>憲法的兩大功能：</p>
+<ul>
+<li><strong>限制政府權力</strong>：防止政府濫權，保障人民自由</li>
+<li><strong>保障人民基本權利</strong>：明定國家不得侵犯的基本人權</li>
+</ul>
+
+<h3>二、中華民國憲法的基本架構</h3>
+<ul>
+<li><strong>國民主權</strong>：中華民國主權屬於國民全體</li>
+<li><strong>五權分立</strong>：行政、立法、司法、考試、監察五權（孫中山設計）</li>
+<li><strong>基本人權</strong>：第7-24條保障各項基本人權</li>
+</ul>
+
+<h3>三、基本人權的種類</h3>
+<ul>
+<li><strong>平等權</strong>：法律之前人人平等，禁止歧視</li>
+<li><strong>自由權</strong>：人身自由、居住遷徙自由、言論自由、信仰自由、秘密通訊自由等</li>
+<li><strong>受益權</strong>：請願權、訴訟權、生存權、工作權、受教育權</li>
+<li><strong>參政權</strong>：選舉、罷免、創制、複決（四項政治權利）</li>
+</ul>
+
+<h3>四、人權的限制——比例原則</h3>
+<p>人權並非絕對無限制，憲法第23條規定，為防止妨礙他人自由、避免緊急危難、維持社會秩序或增進公共利益，得以法律限制人民的自由權利，但必須符合<span class="key-term">比例原則</span>（手段與目的成比例）。</p>
+
+<h3>五、司法救濟——大法官釋憲</h3>
+<p>當人民認為法律違憲侵害權利，可聲請司法院大法官解釋憲法，宣告違憲法律無效。是人權保障的最後防線。</p>
+`},
+  'u2-4':{title:'2-4 台灣的民主發展',chapter:'第二單元',content:`
+<h3>一、威權統治時期（1949-1987）</h3>
+<p>戒嚴（1949-1987）：長達38年，限制集會結社、言論出版、組黨參政。</p>
+<p>黨外運動：在限制下，以黨外身分爭取民主，美麗島事件（1979）是重要轉折點。</p>
+
+<h3>二、民主化關鍵里程碑</h3>
+<ul>
+<li><strong>1987</strong>：解嚴，公民自由大幅擴張</li>
+<li><strong>1989</strong>：開放人民組黨，多黨政治正式確立</li>
+<li><strong>1991</strong>：廢除動員戡亂時期臨時條款，回歸憲政</li>
+<li><strong>1992</strong>：國會（立法院）全面改選</li>
+<li><strong>1994</strong>：省市長直選</li>
+<li><strong>1996</strong>：首次總統直選（民主化完成的象徵）</li>
+<li><strong>2000</strong>：首次政黨輪替（民主鞏固的象徵）</li>
+<li><strong>2019</strong>：同性婚姻合法化（亞洲首例）</li>
+</ul>
+
+<h3>三、台灣的政府體制</h3>
+<p>台灣採<strong>雙首長制（半總統制）</strong>：</p>
+<ul>
+<li><strong>總統</strong>：由人民直選，掌握國防、外交、兩岸政策，任命行政院長</li>
+<li><strong>行政院長</strong>：向立法院負責，主導內政施政</li>
+</ul>
+<p>立法院：一院制，113席立法委員，任期4年。</p>
+
+<h3>四、公民參與民主的管道</h3>
+<ul>
+<li><strong>選舉</strong>：定期選舉總統、立委、縣市首長等</li>
+<li><strong>公民投票</strong>：直接就特定議題表達意見</li>
+<li><strong>罷免</strong>：對民選官員不信任的制衡機制</li>
+<li><strong>社會運動</strong>：太陽花運動（2014）影響政策轉向的典型案例</li>
+<li><strong>網路參與</strong>：數位化時代的新型公民參與</li>
+</ul>
+
+<h3>五、民主鞏固的挑戰</h3>
+<p>台灣民主面臨的挑戰：假訊息（Disinformation）、族群政治動員、兩岸政治壓力、公民參與度不足、金錢政治等。</p>
+`}
+};
+
+const QUIZ_BANK={
+  'u1-1':[
+    {q:'亞里斯多德說「人是社會的動物」，這句話的主要意涵是？',opts:['人類天生攻擊性強，需要社會管控','人天生需要群體生活，無法離群索居','人與動物在社會性上沒有差別','人只有在城市中才能發揮潛能'],ans:1,exp:'亞里斯多德的名言強調人類天生具有社會性，需要在群體中生活才能充分發展，離群索居不符合人的本性。'},
+    {q:'「先賦地位」和「自致地位」的最大差別是？',opts:['先賦地位比自致地位更受人尊重','先賦地位是與生俱來的，自致地位是透過個人努力取得的','自致地位比先賦地位更穩定','兩者沒有本質差別'],ans:1,exp:'先賦地位（如性別、家庭出身）是天生的，不能選擇；自致地位（如職業、學歷）是透過個人努力和成就取得的。'},
+    {q:'「角色衝突」是指？',opts:['兩個人因角色不同而發生爭吵','一個人同時擁有多重角色，其要求相互矛盾','社會對某一角色沒有明確期待','某人拒絕扮演社會賦予的角色'],ans:1,exp:'角色衝突發生在一個人同時承擔多重社會角色，而這些角色的期望彼此矛盾時，例如職業婦女在工作與家庭角色之間的衝突。'},
+    {q:'社會最基本的制度和單位是？',opts:['國家','學校','家庭','宗教'],ans:2,exp:'家庭是人類社會最基本的社會制度和群體單位，提供個人最初的社會化、情感支持和基本規範的學習。'},
+    {q:'「社會角色」的定義是？',opts:['個人在社會中的財富地位','對特定社會地位所期待的行為模式','個人選擇扮演的人物形象','社會對個人的強制要求'],ans:1,exp:'社會角色是與特定社會地位相連結的行為期待，例如「醫師」這個地位，社會期待其扮演救人治病的角色。'}
+  ],
+  'u1-2':[
+    {q:'「社會化」最核心的意義是？',opts:['強迫個人服從社會規範','個人透過互動學習文化規範，成為社會成員的終身過程','嬰兒期的學習過程','學校的正式教育'],ans:1,exp:'社會化是個人從出生到死亡，透過與他人互動，逐漸學習社會文化、規範、價值觀，成為社會成員的過程，是終身進行的。'},
+    {q:'青少年時期，對個人自我認同影響最大的社會化機構是？',opts:['家庭','學校','同儕團體','宗教'],ans:2,exp:'青少年時期，同儕團體（朋友圈）的影響力往往超過家庭，青少年通過與同儕的互動建立自我認同、歸屬感和獨立性。'},
+    {q:'米德（Mead）的「鏡中自我」是指？',opts:['透過鏡子了解自己的外貌','我們透過想像別人如何看待我們，來建立自我概念','自我是天生就有的','人的自我不受社會影響'],ans:1,exp:'米德認為自我概念是社會互動的產物，我們透過想像他人如何看待和評價我們（如同對著鏡子），逐漸建立起對自己的認識。'},
+    {q:'「再社會化」最恰當的例子是？',opts:['小孩在家學習說話','學生在學校學習數學','移民學習新國家的文化和語言','青少年受同儕影響'],ans:2,exp:'再社會化是指成年後學習全新的價值觀和行為模式，移民需要學習適應新國家的文化、語言和生活方式，是典型的再社會化。'},
+    {q:'「初級社會化」主要在哪裡進行，影響為何？',opts:['在學校進行，影響知識技能','在幼年的家庭中進行，影響最深遠','在職場進行，影響工作技能','在宗教機構進行，影響道德觀'],ans:1,exp:'初級社會化主要在幼年時期的家庭中進行，是人格發展的關鍵時期，建立語言能力、基本情感連結和最根本的價值觀，影響最為深遠持久。'}
+  ],
+  'u1-3':[
+    {q:'文化「習得性」的意思是？',opts:['文化是透過遺傳傳給下一代的','文化是透過學習（社會化）傳遞的，非天生遺傳','每個文化都可以快速學習','文化需要天賦才能掌握'],ans:1,exp:'文化的習得性指文化是後天習得的，透過社會化過程傳遞，而非基因遺傳。不同社會的人學習不同的文化，這是文化多元性的根本原因。'},
+    {q:'「文化相對主義」的核心主張是？',opts:['某些文化客觀上優於其他文化','每種文化在其自身脈絡中有其意義，應以理解取代評判','強勢文化應取代弱勢文化','文化沒有好壞之分，完全相對'],ans:1,exp:'文化相對主義主張每種文化在其特定的歷史和社會脈絡中有其存在的合理性，研究者應以理解和尊重的態度取代主觀評判。'},
+    {q:'「文化中心主義（種族中心主義）」最可能導致？',opts:['促進文化交流','增進對他文化的理解','文化偏見、歧視和衝突','使文化更加多元'],ans:2,exp:'文化中心主義以自身文化為最高標準，認為其他文化低劣或落後，這是文化偏見的根源，容易導致種族歧視、文化衝突甚至殖民主義。'},
+    {q:'文化的「動態性」是指？',opts:['文化是不變的傳統','文化會不斷變遷，非靜止不動','文化只在危機時才改變','文化變化是有害的'],ans:1,exp:'文化的動態性強調文化並非固定不變，而是不斷在內部創新（發明）和外部接觸（傳播）中演變，這是文化生命力的體現。'},
+    {q:'「文化震撼」是指？',opts:['欣賞到偉大文化作品時的震撼感','初次進入陌生文化環境，因文化差異產生的焦慮和不適','對本國文化的失望感','外來文化對本國文化的衝擊'],ans:1,exp:'文化震撼（Culture Shock）是人第一次進入完全陌生的文化環境時，因為不熟悉當地的語言、習俗、價值觀而產生的焦慮、困惑和不適感。'}
+  ],
+  'u2-1':[
+    {q:'伊斯頓（David Easton）對「政治」的定義是？',opts:['政府對人民的統治','對社會價值的權威性分配','軍事力量的使用','政黨之間的競爭'],ans:1,exp:'政治學家伊斯頓將政治定義為「對社會價值的權威性分配」，即透過具有正當性的機構和過程，決定社會資源如何分配給不同成員。'},
+    {q:'國家的四要素，不包括下列哪項？',opts:['人民','領土','主權','宗教'],ans:3,exp:'國家的四要素：人民（成員）、領土（地理範圍）、主權（最高統治權）、政府（統治機構）。宗教不是國家的必要要素。'},
+    {q:'「主權」的意涵包含哪兩個面向？',opts:['行政權和立法權','立法權和司法權','對內最高統治權和對外獨立自主權','軍事控制權和經濟控制權'],ans:2,exp:'主權有兩個面向：對內主權（國家在領土內擁有最高統治權）和對外主權（國家在國際社會的獨立性，不受他國干涉）。'},
+    {q:'政府「正當性（Legitimacy）」的現代主要來源是？',opts:['軍事力量','傳統世襲','民主選舉取得人民授權','宗教神授'],ans:2,exp:'在現代民主社會，政府正當性主要來自民主選舉——透過自由公正的選舉，由人民授權政府統治，是最普遍認可的正當性來源。'},
+    {q:'政府的功能，下列何者錯誤？',opts:['維持社會秩序','提供公共服務','代表人民享有一切利益','促進社會公正'],ans:2,exp:'政府是服務人民的機構，不是代表人民「享有」利益，而是代表人民行使公共權力，維持秩序、提供服務、促進公正。'}
+  ],
+  'u2-2':[
+    {q:'民主政治「人民主權」原則的意義是？',opts:['人民可以直接管理所有政府事務','國家的最高權力來自人民的授權','政府官員由人民擔任','人民的意見永遠是正確的'],ans:1,exp:'人民主權是民主政治的核心原則，意指國家一切權力的最終來源是人民，政府的正當性來自人民的授權，政府對人民負責。'},
+    {q:'孟德斯鳩主張「權力分立」的主要目的是？',opts:['提高政府效率','讓三個部門互相競爭','防止權力集中，避免獨裁濫權','擴大人民的直接參與'],ans:2,exp:'孟德斯鳩在《法意》中主張將立法、行政、司法三權分立，以權制權（Checks and Balances），防止任何一個機構或個人掌握過多權力，保障自由。'},
+    {q:'「直接民主」和「代議民主」最主要的差別是？',opts:['直接民主更公平，代議民主更有效率','直接民主由人民直接決策，代議民主由人民選出代表決策','兩者沒有本質差別','代議民主比直接民主更民主'],ans:1,exp:'直接民主（如古希臘）人民直接參與政治決策；代議民主（現代主流）人民選出代表，由代表行使政治決策，適合大規模現代國家。'},
+    {q:'「多數決」在民主中的限制是？',opts:['多數決最終決定一切，少數必須服從','多數決原則必須同時保障少數人的基本權利，防止「多數暴力」','多數決不是民主的一部分','少數意見應完全被忽略'],ans:1,exp:'民主採多數決，但同時必須保障少數人的基本人權不被多數侵犯，稱為「少數保護原則」，避免「多數暴力」（多數壓迫少數）。'},
+    {q:'「公民社會」在民主政治中扮演什麼角色？',opts:['替代政府管理社會','提供政府更多稅收','監督政府、倡議政策、保護個人權利的民主支柱','增加政黨競爭'],ans:2,exp:'公民社會（非政府組織、媒體、工會、學術機構等）是民主的重要支柱，透過獨立於國家的自主力量，監督政府、推動政策改革、保護公民權利。'}
+  ],
+  'u2-3':[
+    {q:'憲法在法律體系中的地位是？',opts:['與其他法律地位相同','效力低於緊急命令','國家根本大法，具有最高法律效力','只有在戰時才適用'],ans:2,exp:'憲法是國家的根本大法，具有最高法律效力，其他所有法律（法律、命令、規章）都不得與憲法牴觸，否則無效。'},
+    {q:'中華民國憲法的「五權分立」中，哪兩個是西方三權分立沒有的？',opts:['行政權和立法權','立法權和司法權','考試權和監察權','行政權和司法權'],ans:2,exp:'孫中山在西方三權（行政、立法、司法）之外，增加考試權（考選拔才）和監察權（糾彈百官），形成中華民國獨特的五權憲法架構。'},
+    {q:'下列哪項不屬於憲法保障的「自由權」？',opts:['人身自由','言論自由','請願權','宗教信仰自由'],ans:2,exp:'請願權屬於受益權（人民請求國家給付或特定作為的權利），不是自由權。言論、信仰、人身等自由才是自由權（保障個人不受國家干涉的空間）。'},
+    {q:'憲法第23條規定可以限制人民自由的前提，下列何者錯誤？',opts:['防止妨礙他人自由','避免緊急危難','增進政府收入','維持社會秩序'],ans:2,exp:'憲法第23條規定，限制人民自由的目的限於：防止妨礙他人自由、避免緊急危難、維持社會秩序、增進公共利益，以法律為之，並符合比例原則。「增進政府收入」不是合法限制理由。'},
+    {q:'當人民認為某法律違憲侵害其權利，可透過哪個途徑救濟？',opts:['向總統陳情','向立法院請願','聲請司法院大法官解釋憲法（釋憲）','發動公民投票廢除該法'],ans:2,exp:'人民若認為確定終局裁判所適用的法律違憲，可聲請司法院大法官解釋憲法。大法官若宣告違憲，該法律失效，是人權保障的最後防線。'}
+  ],
+  'u2-4':[
+    {q:'台灣解嚴是哪一年？解嚴後最直接的改變是？',opts:['1979年，開始可以總統直選','1987年，公民自由（集會、言論、組黨）大幅擴張','1996年，首次政黨輪替','2000年，國會全面改選'],ans:1,exp:'1987年台灣解除戒嚴，解嚴後集會結社、言論出版、組黨等公民自由大幅開放，是台灣民主化的關鍵轉折點。'},
+    {q:'台灣首次總統直選是哪一年，意義為何？',opts:['1992年，是民主鞏固的象徵','1996年，是民主化完成的重要象徵','2000年，首次政黨輪替','1987年，解嚴後第一次'],ans:1,exp:'1996年台灣首次舉行總統直選，由全體公民直接選出總統，是台灣民主化歷程的重要里程碑，象徵民主化的完成。'},
+    {q:'台灣的政府體制是？',opts:['總統制（美國式）','議會內閣制（英國式）','雙首長制（半總統制）','共識民主制'],ans:2,exp:'台灣採雙首長制（半總統制）：總統由人民直選，掌握國防外交兩岸政策；行政院長向立法院負責，主導內政，介於美國總統制和英國內閣制之間。'},
+    {q:'台灣「太陽花運動」（2014年）的主要意義是？',opts:['是台灣第一次公民投票','顯示公民社會透過社會運動影響政策的力量','是台灣第一次政黨輪替','顯示台灣年輕人對政治的冷漠'],ans:1,exp:'太陽花運動（2014年佔領立法院）是公民社會反對《服貿協議》草率通過的公民運動，展現台灣公民社會透過非暴力社會運動影響政策的力量。'},
+    {q:'台灣民主面臨的主要挑戰，下列何者符合實際狀況？',opts:['台灣民主太過穩固，沒有任何挑戰','假訊息、兩岸政治壓力、公民參與度是重要挑戰','台灣尚未完成民主化','台灣的司法完全獨立，不存在問題'],ans:1,exp:'台灣雖是成熟民主國家，但仍面臨：假訊息（中國認知戰）、兩岸政治壓力、族群政治動員、公民參與度不均等挑戰，需要持續深化民主品質。'}
+  ]
+};
+
+const EXAM_BANK={
+  'u1-ex':[
+    {q:'下列哪個概念說明「自我是在社會互動中形成的」？',opts:['先賦地位','鏡中自我（米德）','文化中心主義','社會分工'],ans:1,exp:'米德的「鏡中自我」概念說明自我概念不是天生的，而是透過想像別人如何看待我們，在社會互動中逐漸形成。'},
+    {q:'社會化的「習得性」特徵，與文化的「習得性」有何共同點？',opts:['兩者都是遺傳的','兩者都強調後天透過學習與互動獲得','兩者都在幼年完成','兩者都由政府負責推動'],ans:1,exp:'社會化和文化都強調後天習得性——個人透過社會化學習文化，文化透過社會化傳遞給新成員，兩者密不可分。'},
+    {q:'「角色衝突」最典型的例子是？',opts:['學生不喜歡上學','職業婦女在工作和家庭之間難以兩全','朋友之間意見不合','員工與老闆意見不同'],ans:1,exp:'職業婦女同時承擔「好母親」和「好員工」兩個角色，當工作要求與家庭責任相互衝突時，就是典型的角色衝突。'},
+    {q:'「文化相對主義」的態度應用在日常生活中，最恰當的表現是？',opts:['認為自己的文化最優越','批評其他文化的飲食習慣是不文明的','以理解和尊重的態度看待不同文化的習俗','認為所有文化行為都可以接受，無論是否侵害人權'],ans:2,exp:'文化相對主義的正確應用是以理解和尊重取代偏見，但並不意味著對一切文化實踐無條件接受，尤其是侵害基本人權的做法仍可以批評。'},
+    {q:'初級社會化在家庭中進行，對個人影響最深，主要原因是？',opts:['家庭是最大的社會群體','家庭在人格形成最關鍵的幼年期提供最密切的互動和情感連結','家庭有法律賦予的教育權','幼童沒有其他社會化管道'],ans:1,exp:'初級社會化影響最深，因為它發生在人格形成的關鍵期（幼年），在家庭這個具有最強情感連結的環境中進行，奠定語言、基本價值觀和自我概念的基礎。'},
+    {q:'「文化涵化」是指？',opts:['強勢文化消滅弱勢文化','兩種文化持續接觸後相互影響和改變','文化完全停止變遷','個人拒絕接受外來文化'],ans:1,exp:'文化涵化指兩種不同文化在長期接觸中，相互影響而各自發生改變的過程。通常是弱勢文化受強勢文化影響較大，但強勢文化也會被影響。'},
+    {q:'大眾媒體作為社會化機構的特色是？',opts:['只對兒童有影響','影響範圍有限，僅在特定地區','是現代最強大的社會化力量，24小時跨越地域塑造價值觀','影響力遠不如家庭和學校'],ans:2,exp:'大眾媒體（電視、網路、社群媒體）是現代社會最強大的社會化力量，24小時不間斷，跨越地理和年齡限制，廣泛影響人們的價值觀、態度和行為。'},
+    {q:'「自致地位」的最佳例子是？',opts:['王室成員的地位','出生在富裕家庭','透過努力取得博士學位','擁有特定種族身份'],ans:2,exp:'博士學位是透過個人長期努力、學習和研究取得的成就，是典型的自致地位，與先天條件無關。'},
+    {q:'社會互動的四種形式中，「順應」是指？',opts:['雙方完全同意對方','暫時接受對方立場或條件，以減少衝突','以武力解決爭端','完全忽略對方存在'],ans:1,exp:'順應（Accommodation）是一種社會互動形式，指衝突中的一方或雙方做出讓步或接受對方立場，以緩和或終止衝突，達到暫時的平衡狀態。'},
+    {q:'文化的「整合性」是指？',opts:['不同文化可以完全融合為一','文化各部分相互關聯，形成有機整體','文化只有在統一後才有意義','文化需要政府整合管理'],ans:1,exp:'文化的整合性指文化的各個組成部分（語言、宗教、習俗、價值觀等）相互關聯，牽一髮動全身，若一個部分改變，往往會影響其他部分。'},
+    {q:'「再社會化」與「次級社會化」最大的差異是？',opts:['兩者完全相同','再社會化涉及學習全新的身分認同和生活方式，程度更深刻','次級社會化在成年後，再社會化在幼年','再社會化只發生在犯罪者身上'],ans:1,exp:'次級社會化是在已有社會化基礎上的延伸學習；再社會化則涉及放棄舊有身分認同、學習全新生活方式的更深刻改變，如宗教改宗、入獄服刑。'},
+    {q:'文化「非物質」部分包括？',opts:['建築和工具','服飾和食物','語言、宗教和道德規範','自然景觀'],ans:2,exp:'文化分為物質文化（具體物品，如建築、工具、服飾）和非物質文化（抽象精神產物，如語言、宗教、道德規範、藝術思想）。'},
+    {q:'若一個移民到台灣的外國人，批評台灣廟會「太吵太亂」，這最可能反映了哪種現象？',opts:['文化相對主義','文化震撼','文化中心主義','文化涵化'],ans:2,exp:'以自己文化（安靜的宗教儀式）為標準，批評台灣廟會文化為「吵鬧」，這是以本身文化評判他人文化的文化中心主義表現。'},
+    {q:'社會結構的「核心支柱」是指？',opts:['道路和建築等基礎設施','家庭、教育、宗教、政治、經濟等社會制度','法律條文和政府命令','個人的人格特質'],ans:1,exp:'社會制度（家庭、教育、宗教、政治、經濟）是社會結構的核心支柱，提供穩定的社會關係模式，規範個人和群體的行為。'},
+    {q:'下列何者最能說明文化的「動態性」？',opts:['台灣人過農曆新年','中文有幾千年的歷史','台灣近年引入多元文化飲食，形成新的飲食文化','台灣的地理環境影響農業文化'],ans:2,exp:'台灣近年引入日式、韓式、東南亞等多元飲食，並與在地飲食融合，形成新的飲食文化，這正是文化透過接觸和創新不斷變動演化（動態性）的體現。'},
+    {q:'人類學家研究偏遠部落的宗教儀式，態度應是？',opts:['認為這些儀式是迷信，需要改變','以文化相對主義態度，了解其在該文化脈絡中的意義','與之融合，採用相同儀式','告知他們現代科學的優越性'],ans:1,exp:'人類學研究的基本倫理是文化相對主義——研究者應以理解和尊重的態度，了解研究對象的文化實踐在其自身脈絡中的意義，而非以自己的標準評判。'},
+    {q:'「同儕壓力」對青少年影響大，主要反映了哪個社會化機構的作用？',opts:['家庭','學校','同儕團體','政府'],ans:2,exp:'同儕壓力（Peer Pressure）正是同儕團體社會化功能的體現——青少年為了獲得同儕認可和歸屬感，會受到群體規範和期待的影響，改變自己的行為和態度。'},
+    {q:'社會化讓個人「內化」社會規範，「內化」是指？',opts:['被迫遵守規定','將社會規範視為外在強制','將社會規範真正融入自己的價值觀，自願遵循','記憶所有社會規定'],ans:2,exp:'內化是社會化的關鍵結果——個人不只是表面服從，而是將社會的規範、價值觀真正融入自己的信念體系，自願遵循，不需外力強制。'},
+    {q:'「文化衝擊（文化震撼）」通常會在什麼情況發生？',opts:['研讀外國歷史書籍時','長期生活在同一文化環境中','初次進入完全不同的文化環境（如出國留學或移民）','欣賞外國電影時'],ans:2,exp:'文化震撼發生在個人實際進入陌生文化環境（尤其是長期居住）時，因需要應對完全不同的語言、習俗、飲食、人際規則，產生適應困難的焦慮感。'},
+    {q:'綜合本單元，「個人」與「社會」的關係最正確的描述是？',opts:['個人完全由社會決定，沒有自主性','社會由個人構成，個人完全自主，不受社會影響','個人在社會中發展自我，同時也透過行動影響和改變社會，兩者相互建構','個人應完全服從社會規範，消除個性'],ans:2,exp:'個人與社會是辯證關係：個人透過社會化在社會中發展自我（社會塑造個人），同時個人也透過創新、社會運動、日常互動影響和改變社會（個人影響社會），兩者相互建構。'}
+  ],
+  'u2-ex':[
+    {q:'民主政治的字源「demos + kratos」意思是？',opts:['菁英統治','人民統治','法律統治','軍事統治'],ans:1,exp:'民主（Democracy）源自希臘文demos（人民）和kratos（統治），字義即「人民統治」，核心是政治權力來自人民。'},
+    {q:'台灣憲法的「五權」中，哪兩項是中山先生在西方三權之外增設的？',opts:['行政、立法','立法、司法','考試、監察','行政、監察'],ans:2,exp:'中山先生在西方三權（行政、立法、司法）之外，增設考試院（銓選人才）和監察院（糾彈官員），形成中華民國獨特的五權憲法架構。'},
+    {q:'國家四要素中，「主權」包含哪兩個面向？',opts:['內政權和外交權','立法權和行政權','對內最高統治權和對外獨立自主權','軍事控制和經濟管理'],ans:2,exp:'主權有兩面：對內主權（在領土範圍內擁有最高統治，所有人皆須服從國法）；對外主權（在國際社會中的獨立性，不受他國干涉）。'},
+    {q:'台灣2000年發生了什麼重要的民主里程碑？',opts:['首次總統直選','首次政黨輪替（民進黨執政）','解嚴','制定新憲法'],ans:1,exp:'2000年陳水扁當選總統，民進黨首次執政，是台灣首次政黨輪替，象徵台灣民主從「民主化」進入「民主鞏固」的新階段。'},
+    {q:'「憲政主義」（Constitutionalism）的核心精神是？',opts:['政府擁有無限權力','以憲法限制政府權力，保障人民基本自由','人民必須絕對服從憲法','憲法只適用於和平時期'],ans:1,exp:'憲政主義的核心是「以憲法限制政府權力」，防止政府濫權，同時保障人民不可剝奪的基本人權，是法治社會的基礎。'},
+    {q:'「比例原則」在限制人民自由時的意義是？',opts:['限制越多越好，以維護社會秩序','限制手段必須與目的成比例，不得逾越必要程度','政府可以任意限制人民自由','人民自由不能被限制'],ans:1,exp:'比例原則要求政府限制人民自由的手段，必須與所追求的公共目的成合理比例，且不得超過達成目的所必要的限度，是人權保障的重要安全閥。'},
+    {q:'「代議民主」在現代國家普及的主要原因是？',opts:['代議制度比直接民主更正確','現代國家人口眾多、事務複雜，直接民主在實踐上有困難','代表比一般人民更聰明','代議制度成本較低'],ans:1,exp:'現代國家人口眾多（數百萬至數十億），且政策事務極為複雜，全體公民直接參與決策在技術上不可行，因此透過選舉代表來代議行使政治決策，是務實的選擇。'},
+    {q:'台灣的「四項政治參與權利」是？',opts:['言論、集會、遊行、抗議','選舉、罷免、創制、複決','投票、競選、組黨、抗議','選舉、連署、公投、示威'],ans:1,exp:'台灣憲法保障人民四項直接民主參與權：選舉（選出代表）、罷免（撤換不適任代表）、創制（提案立法）、複決（對立法院通過的法案進行公投）。'},
+    {q:'「法治（Rule of Law）」的核心精神是？',opts:['統治者可以不受法律約束','統治者和被統治者都受法律約束，法律之前人人平等','法律是政府制定的工具，人民必須服從','最強大者制定法律'],ans:1,exp:'法治的核心是「法律之前人人平等」——不論統治者（政府官員）或被統治者（一般人民），都必須受到法律的約束，任何人都不得凌駕於法律之上。'},
+    {q:'「公民投票」屬於哪種民主形式？',opts:['代議民主','直接民主','菁英民主','協商民主'],ans:1,exp:'公民投票讓公民直接就特定議題（如修憲、重大政策）表達意見或做出決定，是直接民主的現代應用形式。'},
+    {q:'若某法律明顯違反憲法，在台灣應如何處理？',opts:['由行政院宣告無效','由立法院重新表決','聲請司法院大法官解釋憲法（憲法訴訟）','由人民公投決定'],ans:2,exp:'在台灣，法律是否違憲由司法院大法官（憲法法庭）判斷。人民、政府機關等可聲請大法官釋憲，若宣告違憲，該法律失效。'},
+    {q:'台灣1996年首次總統直選的歷史意義是？',opts:['是台灣第一次選舉','標誌台灣民主化的重要完成','是首次政黨輪替','是首次立法院改選'],ans:1,exp:'1996年首次總統直選是台灣民主化歷程的重要里程碑，由全體公民直選國家最高領導人，象徵人民主權的真正實現，被視為台灣民主化完成的標誌。'},
+    {q:'「罷免」制度在民主政治中的功能是？',opts:['讓政府有更多財政收入','是選民對民選官員不信任的制衡機制','加速選舉的進行','允許官員提前辭職'],ans:1,exp:'罷免是選民對民選官員的制衡機制——當選民對已選出的官員失去信任，可透過罷免投票提前終止其任期，是民主課責的重要工具。'},
+    {q:'民主政治必須同時保障「少數人的基本權利」，最主要原因是？',opts:['少數人比多數人重要','防止多數暴力，確保多元社會中所有成員的尊嚴不被剝奪','少數人更懂得民主','這是聯合國的要求'],ans:1,exp:'民主採多數決，但若多數可以任意剝奪少數的基本權利，就會形成「多數暴力」。保障少數人基本權利，確保多元共存，才是成熟民主的核心價值。'},
+    {q:'台灣政府體制「雙首長制」的特徵是？',opts:['總統完全掌握所有行政權，行政院長只是秘書','總統和行政院長共同分享行政權，前者掌外交國防，後者主導內政','行政院長向總統而非立法院負責','總統由國會選出'],ans:1,exp:'台灣雙首長制（半總統制）：總統由人民直選，掌國防外交兩岸；行政院長由總統任命，但須向立法院負責，主導內政施政。兩者共同分享行政權。'},
+    {q:'憲法「基本人權」保障中的「平等權」最主要是指？',opts:['每個人財富相等','消除所有差異','法律之前人人平等，禁止不合理的歧視','政府必須給每人相同待遇'],ans:2,exp:'平等權的核心是「法律之前人人平等」——法律不得因性別、種族、宗教等因素對人民做出不合理的差別對待，是現代人權保障的基本前提。'},
+    {q:'台灣「美麗島事件」（1979年）對民主發展的意義是？',opts:['是台灣首次政黨輪替','加速民主化，為日後民主運動培育政治領袖','導致台灣戒嚴開始','是台灣第一次公民投票'],ans:1,exp:'美麗島事件中的辯護律師（陳水扁、謝長廷等）藉此進入政治舞台，成為日後民主運動領袖，事件引發國際關注，加速了台灣民主化進程。'},
+    {q:'民主政治中，「公民社會」組織最重要的功能之一是？',opts:['替政府執行政策','監督政府，防止政府濫權','提供政府更多稅源','代替政黨參選'],ans:1,exp:'公民社會（NGO、媒體、工會等）最重要的功能之一是監督政府——獨立於政府之外，揭露不當行為、倡議政策改革、保護公民權利。'},
+    {q:'「人民主權」原則在選舉中如何體現？',opts:['政府決定誰可以參選','選舉時少數菁英的票比較重要','每位公民一票，政府的統治授權來自人民的選票','只有有財產的人才能投票'],ans:2,exp:'人民主權在選舉中體現為「一人一票、票票等值」——政府的執政授權來自全體公民的選票，通過選舉，人民授予政府統治的正當性。'},
+    {q:'從威權到民主，台灣民主轉型最關鍵的一步是？',opts:['1949年遷台','1979年美麗島事件','1987年解嚴（開放公民自由）','2000年政黨輪替'],ans:2,exp:'1987年解嚴是台灣民主轉型最關鍵的制度性轉折點，從此集會結社、言論、組黨等公民自由大幅開放，台灣正式從威權體制走向民主化道路。'}
+  ]
+};
+
+const VIDEOS=[
+  {title:'公民與社會：個人與社會的關係',unit:'第一單元',url:'https://www.youtube.com/results?search_query=高中公民+個人與社會+108課綱',thumb:'👤',duration:'約20分鐘'},
+  {title:'社會化與自我發展',unit:'第一單元',url:'https://www.youtube.com/results?search_query=高中公民+社會化+108課綱',thumb:'🌱',duration:'約25分鐘'},
+  {title:'文化的特質與變遷',unit:'第一單元',url:'https://www.youtube.com/results?search_query=高中公民+文化相對主義+108課綱',thumb:'🎭',duration:'約20分鐘'},
+  {title:'政治與國家：主權與政府正當性',unit:'第二單元',url:'https://www.youtube.com/results?search_query=高中公民+政治與國家+主權+108課綱',thumb:'🏛️',duration:'約25分鐘'},
+  {title:'民主政治的核心理念',unit:'第二單元',url:'https://www.youtube.com/results?search_query=高中公民+民主政治+108課綱',thumb:'🗳️',duration:'約30分鐘'},
+  {title:'中華民國憲法與人權保障',unit:'第二單元',url:'https://www.youtube.com/results?search_query=高中公民+憲法+人權+108課綱',thumb:'⚖️',duration:'約25分鐘'},
+  {title:'台灣民主發展歷程',unit:'第二單元',url:'https://www.youtube.com/results?search_query=台灣民主化+解嚴+直選+歷程',thumb:'🇹🇼',duration:'約30分鐘'},
+  {title:'龍騰版公民與社會完整課程',unit:'全冊',url:'https://www.youtube.com/results?search_query=龍騰+公民與社會+高一+108課綱+教學',thumb:'📚',duration:'各章不等'}
+];
+
+const KEY='lingting_civics';
+function getData(){return JSON.parse(localStorage.getItem(KEY)||'{"completedUnits":[],"unlockedUnits":["u1-1"],"scores":{},"studyDays":[],"wrongQuestions":[]}');}
+function saveData(d){localStorage.setItem(KEY,JSON.stringify(d));}
+function recordStudyDay(){const d=getData();const t=new Date().toISOString().split('T')[0];if(!d.studyDays.includes(t)){d.studyDays.push(t);saveData(d);}}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const m={overview:0,tasks:1,units:2,quiz:3,wrong:4,videos:5,report:6,calendar:7};
+  if(m[name]!==undefined)document.querySelectorAll('.nav-item')[m[name]].classList.add('active');
+  if(name==='overview')renderOverview();
+  if(name==='tasks')renderTasks();
+  if(name==='units')renderUnits();
+  if(name==='quiz')renderQuizSelect();
+  if(name==='wrong')renderWrong();
+  if(name==='videos')renderVideos();
+  if(name==='report')renderReport();
+  if(name==='calendar')renderCalendar();
+  if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+
+function getAllSections(){const a=[];UNITS.forEach(u=>u.subs.forEach(s=>{if(s.type==='section')a.push(s);}));return a;}
+function updateSidebarProgress(){const d=getData();const p=Math.round(((d.completedUnits||[]).length/TOTAL_SECTIONS)*100);document.getElementById('sidebarProg').textContent='整體進度 '+p+'%';document.getElementById('sidebarFill').style.width=p+'%';}
+
+function renderOverview(){
+  const d=getData();
+  const today=new Date();
+  const months=['1','2','3','4','5','6','7','8','9','10','11','12'];
+  const weekdays=['日','一','二','三','四','五','六'];
+  document.getElementById('todayMonth').textContent=months[today.getMonth()]+'月';
+  document.getElementById('todayDay').textContent=today.getDate();
+  document.getElementById('todayWeekday').textContent='週'+weekdays[today.getDay()];
+  if(today.getDay()===5){document.getElementById('todaySubject').textContent='⚖️ 今天是公民學習日！';document.getElementById('todayTask').textContent='目標：完成本週2個子單元';}
+  else{document.getElementById('todaySubject').textContent='今天不是公民課';document.getElementById('todayTask').textContent='可以複習錯題或預習下次內容！';}
+  const scores=Object.values(d.scores||{});
+  document.getElementById('ovStudyDays').textContent=d.studyDays.length;
+  document.getElementById('ovCompleted').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('ovAvgScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  updateSidebarProgress();
+  const pending=getAllSections().filter(s=>!(d.completedUnits||[]).includes(s.id)).slice(0,3);
+  const el=document.getElementById('pendingList');
+  if(pending.length===0){el.innerHTML='<div style="color:var(--text-secondary);font-size:0.85rem;text-align:center;padding:20px;">✨ 太棒了！沒有未完成的任務</div>';return;}
+  el.innerHTML=pending.map(s=>`<div class="task-item" onclick="startReading('${s.id}')"><div class="task-check">📖</div><div class="task-text">${s.name}</div><div class="task-badge">待完成</div></div>`).join('');
+}
+
+function renderTasks(){
+  const d=getData();
+  document.getElementById('taskList').innerHTML=getAllSections().map(s=>{
+    const done=(d.completedUnits||[]).includes(s.id);
+    return`<div class="task-item ${done?'done':''}" onclick="startReading('${s.id}')"><div class="task-check">${done?'✓':''}</div><div class="task-text">${s.name}</div>${done?'<span class="task-badge">✅ 完成</span>':'<span class="task-badge">待完成</span>'}</div>`;
+  }).join('');
+}
+
+function renderUnits(){
+  const d=getData();
+  document.getElementById('unitListTop').innerHTML=UNITS.map(u=>{
+    const sects=u.subs.filter(s=>s.type==='section');
+    const done=sects.filter(s=>(d.completedUnits||[]).includes(s.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    const allDone=sects.every(s=>(d.completedUnits||[]).includes(s.id));
+    const subs=u.subs.map(s=>{
+      const isDone=(d.completedUnits||[]).includes(s.id);
+      const isUnlocked=(d.unlockedUnits||[]).includes(s.id)||(s.type==='exam'&&allDone);
+      const icon=isDone?'✅':(isUnlocked?'📖':'🔒');
+      const cls=isDone?'sub-done':(isUnlocked?'sub-reading':'sub-locked');
+      const score=s.type==='section'&&d.scores&&d.scores[s.id]?`<span class="sub-score">${d.scores[s.id]}%</span>`:'';
+      return`<div class="sub-item" onclick="${isUnlocked?`startUnit('${s.id}','${s.type}')`:''};"><div class="sub-status ${cls}">${icon}</div><div class="sub-info"><div class="sub-name">${s.name}</div><div class="sub-meta">${s.type==='section'?'重點整理 + 5題測驗':'單元末20題綜合測驗'}</div></div>${score}</div>`;
+    }).join('');
+    return`<div class="unit-card" id="uc-${u.id}"><div class="unit-card-header" onclick="toggleUnit('${u.id}')"><div class="unit-num">${u.icon}</div><div class="unit-info-main"><div class="unit-name-main">${u.name}</div><div class="unit-prog">${done}/${sects.length} 子單元完成</div></div><div class="unit-arrow">›</div></div><div class="unit-bar"><div class="unit-bar-fill" style="width:${pct}%"></div></div><div class="sub-list">${subs}</div></div>`;
+  }).join('');
+}
+
+function toggleUnit(id){document.getElementById('uc-'+id).classList.toggle('open');}
+function startUnit(id,type){if(type==='section')startReading(id);else startQuiz(id);}
+
+let currentReadingId='';
+function startReading(id){
+  const c=READING[id];if(!c){showNotif('內容準備中...');return;}
+  currentReadingId=id;
+  document.getElementById('readingChapterLabel').textContent=c.chapter;
+  document.getElementById('readingTitle').innerHTML=`<span>${c.title}</span>`;
+  document.getElementById('readingContent').innerHTML=c.content;
+  document.getElementById('readCheck').checked=false;
+  document.getElementById('unlockBtn').classList.remove('show');
+  const d=getData();const done=(d.completedUnits||[]).includes(id);
+  document.getElementById('readingConfirm').style.display=done?'none':'flex';
+  if(done){document.getElementById('unlockBtn').textContent='✅ 已完成！重新作答測驗';document.getElementById('unlockBtn').classList.add('show');}
+  showPage('reading');recordStudyDay();
+}
+function checkReadConfirm(){document.getElementById('unlockBtn').classList.toggle('show',document.getElementById('readCheck').checked);}
+function unlockQuiz(){const d=getData();if(!(d.unlockedUnits||[]).includes(currentReadingId)){d.unlockedUnits=d.unlockedUnits||[];d.unlockedUnits.push(currentReadingId);saveData(d);}startQuiz(currentReadingId);}
+
+let currentQuiz={id:'',questions:[],current:0,correct:0,wrong:[],isExam:false};
+function renderQuizSelect(){
+  const d=getData();const el=document.getElementById('quizSelect');const items=[];
+  UNITS.forEach(u=>{
+    const sects=u.subs.filter(s=>s.type==='section');
+    const allDone=sects.every(s=>(d.completedUnits||[]).includes(s.id));
+    u.subs.forEach(s=>{
+      const isUnlocked=(d.unlockedUnits||[]).includes(s.id)||(s.type==='exam'&&allDone);
+      const score=d.scores&&d.scores[s.id];
+      const status=!isUnlocked?'status-locked':score?'status-passed':'status-ready';
+      const statusTxt=!isUnlocked?'🔒 尚未解鎖':score?`✅ ${score}%`:'📝 可作答';
+      items.push(`<div class="quiz-card ${!isUnlocked?'locked':''}" onclick="${isUnlocked?`startQuiz('${s.id}')`:''};"><div class="quiz-card-icon">${s.type==='section'?'📝':'📋'}</div><div class="quiz-card-name">${s.name}</div><div class="quiz-card-meta">${s.type==='section'?'5題小節測驗':'20題章末測驗'}</div><div class="quiz-card-status ${status}">${statusTxt}</div></div>`);
+    });
+  });
+  el.innerHTML=items.join('');
+}
+
+function startQuiz(id){
+  const isExam=id.endsWith('-ex');
+  const bank=isExam?EXAM_BANK[id]:QUIZ_BANK[id];
+  if(!bank){showNotif('題庫載入中...');return;}
+  currentQuiz={id,questions:[...bank].sort(()=>Math.random()-0.5),current:0,correct:0,wrong:[],isExam};
+  showPage('quizing');renderQuestion();
+}
+function renderQuestion(){
+  const q=currentQuiz.questions[currentQuiz.current];
+  const total=currentQuiz.questions.length;const cur=currentQuiz.current+1;
+  document.getElementById('quizLabel').textContent=`第${cur}題`;
+  document.getElementById('quizCounter').textContent=`${cur}/${total}`;
+  document.getElementById('quizProgFill').style.width=(cur/total*100)+'%';
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('optionsList').innerHTML=q.opts.map((o,i)=>`<div class="option" id="opt-${i}" onclick="selectAnswer(${i})"><div class="opt-label">${'ABCD'[i]}</div><span>${o}</span></div>`).join('');
+  document.getElementById('explainBox').classList.remove('show');
+  document.getElementById('nextBtn').style.display='none';
+}
+function selectAnswer(idx){
+  const q=currentQuiz.questions[currentQuiz.current];
+  document.querySelectorAll('.option').forEach(o=>o.classList.add('disabled'));
+  document.querySelectorAll('.option')[q.ans].classList.add('correct');
+  if(idx!==q.ans){document.querySelectorAll('.option')[idx].classList.add('wrong');currentQuiz.wrong.push({...q,unitId:currentQuiz.id});}
+  else{currentQuiz.correct++;}
+  document.getElementById('explainText').textContent=q.exp;
+  document.getElementById('explainBox').classList.add('show');
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('nextBtn').textContent=currentQuiz.current+1<currentQuiz.questions.length?'下一題 →':'查看結果';
+}
+function nextQuestion(){
+  if(currentQuiz.current+1<currentQuiz.questions.length){currentQuiz.current++;renderQuestion();}
+  else showResult();
+}
+function showResult(){
+  const total=currentQuiz.questions.length;const pct=Math.round(currentQuiz.correct/total*100);const passed=pct>=80;
+  document.getElementById('resultScore').textContent=pct+'分';
+  document.getElementById('resultScore').className='result-score '+(passed?'result-pass':'result-fail');
+  document.getElementById('resultMsg').textContent=passed?'🎉 太棒了！通過了！繼續保持！':'😅 還差一點！錯題要重新作答喔！';
+  document.getElementById('resultCorrect').textContent=currentQuiz.correct;
+  document.getElementById('resultTotal').textContent=total;
+  document.getElementById('resultPct').textContent=pct+'%';
+  const d=getData();
+  d.scores=d.scores||{};
+  if(!d.scores[currentQuiz.id]||pct>d.scores[currentQuiz.id])d.scores[currentQuiz.id]=pct;
+  if(passed&&!currentQuiz.isExam){
+    d.completedUnits=d.completedUnits||[];
+    if(!d.completedUnits.includes(currentQuiz.id))d.completedUnits.push(currentQuiz.id);
+    const allSubs=[];UNITS.forEach(u=>u.subs.forEach(s=>allSubs.push(s)));
+    const idx=allSubs.findIndex(s=>s.id===currentQuiz.id);
+    if(idx>=0&&idx+1<allSubs.length&&allSubs[idx+1].type==='section'){d.unlockedUnits=d.unlockedUnits||[];if(!d.unlockedUnits.includes(allSubs[idx+1].id))d.unlockedUnits.push(allSubs[idx+1].id);}
+  }
+  if(currentQuiz.wrong.length>0){d.wrongQuestions=d.wrongQuestions||[];currentQuiz.wrong.forEach(wq=>{if(!d.wrongQuestions.find(w=>w.q===wq.q))d.wrongQuestions.push(wq);});}
+  saveData(d);
+  document.getElementById('retryBtn').style.display=currentQuiz.wrong.length>0?'block':'none';
+  showPage('result');
+}
+function retryWrong(){if(currentQuiz.wrong.length===0)return;currentQuiz={...currentQuiz,questions:currentQuiz.wrong,current:0,correct:0,wrong:[]};showPage('quizing');renderQuestion();}
+
+function renderWrong(){
+  const d=getData();const wqs=d.wrongQuestions||[];const el=document.getElementById('wrongList');
+  if(wqs.length===0){el.innerHTML='<div class="empty-state"><div style="font-size:3rem;margin-bottom:12px;">🎯</div><div>還沒有錯題！繼續保持！</div></div>';return;}
+  el.innerHTML='<div class="wrong-list">'+wqs.map((q,i)=>`<div class="wrong-item"><div class="wrong-from">錯題 #${i+1}</div><div class="wrong-q">${q.q}</div><div class="wrong-answer">✅ 正確答案：${q.opts[q.ans]}</div><button class="wrong-retry-btn" onclick="retryWrongItem(${i})">重新作答</button></div>`).join('')+'</div>';
+}
+function retryWrongItem(idx){const d=getData();const q=d.wrongQuestions[idx];currentQuiz={id:'wrong-retry',questions:[q],current:0,correct:0,wrong:[],isExam:false};showPage('quizing');renderQuestion();}
+
+function renderVideos(){document.getElementById('videoGrid').innerHTML=VIDEOS.map(v=>`<a class="video-card" href="${v.url}" target="_blank"><div class="video-thumb">${v.thumb}</div><div class="video-info"><div class="video-title">${v.title}</div><div class="video-unit">📌 ${v.unit}</div><div class="video-duration">⏱ ${v.duration}</div></div></a>`).join('');}
+
+function renderReport(){
+  const d=getData();const scores=Object.values(d.scores||{});
+  document.getElementById('rpDays').textContent=d.studyDays.length;
+  document.getElementById('rpUnits').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('rpScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  document.getElementById('reportUnitList').innerHTML=UNITS.map(u=>{
+    const sects=u.subs.filter(s=>s.type==='section');
+    const done=sects.filter(s=>(d.completedUnits||[]).includes(s.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    return`<div class="up-item"><div class="up-name">${u.name.replace('第.單元：','')}</div><div class="up-bar"><div class="up-fill" style="width:${pct}%"></div></div><div class="up-pct">${pct}%</div></div>`;
+  }).join('');
+}
+
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function renderCalendar(){
+  const d=getData();
+  document.getElementById('calTitle').textContent=calYear+'年'+(calMonth+1)+'月';
+  const grid=document.getElementById('calGrid');
+  let html=['日','一','二','三','四','五','六'].map(l=>`<div class="cal-day-label">${l}</div>`).join('');
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<firstDay;i++)html+=`<div class="cal-day"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===day;
+    const isStudy=(d.studyDays||[]).includes(ds);
+    const wd=new Date(calYear,calMonth,day).getDay();
+    const isSched=wd===5&&calYear===2026&&(calMonth===6||calMonth===7);
+    let cls='cal-day current-month';
+    if(isToday)cls+=' today';else if(isStudy)cls+=' study-day';else if(isSched)cls+=' scheduled';
+    html+=`<div class="${cls}">${day}</div>`;
+  }
+  grid.innerHTML=html;
+}
+function prevMonth(){if(calMonth===0){calMonth=11;calYear--;}else calMonth--;renderCalendar();}
+function nextMonth(){if(calMonth===11){calMonth=0;calYear++;}else calMonth++;renderCalendar();}
+
+function showNotif(msg){const el=document.getElementById('notif');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+
+window.addEventListener('load',()=>{
+  const d=getData();
+  const pending=getAllSections().filter(s=>!(d.completedUnits||[]).includes(s.id));
+  if(pending.length>0)setTimeout(()=>showNotif(`⚖️ 還有 ${pending.length} 個子單元未完成，加油！`),1000);
+  renderOverview();renderCalendar();
+});
+</script>
+</body>
+</html>

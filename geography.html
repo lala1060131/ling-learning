@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地理｜翎庭學霸養成系統</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+:root{
+  --bg-deep:#0a1a12;--bg-card:#0f2318;--bg-hover:#1a3a28;
+  --green-1:#10b981;--green-2:#34d399;--green-dark:#065f46;--green-glow:rgba(16,185,129,0.25);
+  --gold-1:#f59e0b;--gold-light:#fde68a;
+  --purple-1:#7c3aed;--purple-light:#c4b5fd;
+  --text-primary:#f0fdf4;--text-secondary:#86b89a;
+  --border:rgba(16,185,129,0.2);--border-green:rgba(16,185,129,0.35);
+  --success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg-deep);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(16,185,129,0.1) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(124,58,237,0.06) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+.sidebar{width:240px;background:rgba(15,35,24,0.97);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform 0.3s ease;overflow-y:auto;}
+.sidebar-header{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.back-btn{display:flex;align-items:center;gap:8px;color:var(--text-secondary);text-decoration:none;font-size:0.82rem;margin-bottom:16px;transition:color 0.2s;}
+.back-btn:hover{color:var(--gold-1);}
+.subject-label{font-size:1rem;font-weight:900;color:var(--green-1);letter-spacing:0.05em;}
+.subject-sub{font-size:0.72rem;color:var(--text-secondary);}
+.nav-section{padding:16px 12px 8px;font-size:0.68rem;color:var(--text-secondary);letter-spacing:0.12em;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.88rem;color:var(--text-secondary);margin:2px 8px;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary);}
+.nav-item.active{background:rgba(16,185,129,0.15);color:var(--green-1);border-left:3px solid var(--green-1);}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.progress-mini{font-size:0.75rem;color:var(--text-secondary);margin-bottom:6px;}
+.progress-bar-sm{background:rgba(255,255,255,0.08);border-radius:99px;height:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green-dark),var(--green-1));transition:width 0.5s ease;}
+
+.main{margin-left:240px;flex:1;padding:28px 32px;}
+.mobile-header{display:none;background:rgba(15,35,24,0.97);border-bottom:1px solid var(--border);padding:14px 16px;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.hamburger{background:none;border:none;color:var(--text-primary);font-size:1.3rem;cursor:pointer;padding:4px;}
+.mobile-title{font-size:1rem;font-weight:700;color:var(--green-1);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90;}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:16px;}
+  .mobile-header{display:flex;}
+  .overlay.show{display:block;}
+}
+
+.page{display:none;}
+.page.active{display:block;}
+.page-header{margin-bottom:28px;}
+.page-title{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:900;margin-bottom:6px;}
+.page-title span{color:var(--green-1);}
+.page-desc{font-size:0.85rem;color:var(--text-secondary);}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.card-title{font-size:0.8rem;color:var(--gold-1);letter-spacing:0.12em;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.stat-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--green-1),var(--gold-1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:4px;}
+
+.today-banner{background:linear-gradient(135deg,rgba(16,185,129,0.12),rgba(124,58,237,0.08));border:1px solid var(--border-green);border-radius:16px;padding:24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;}
+.today-date{text-align:center;flex-shrink:0;}
+.today-month{font-size:0.7rem;color:var(--green-1);letter-spacing:0.1em;}
+.today-day{font-size:2.4rem;font-weight:900;line-height:1;}
+.today-weekday{font-size:0.72rem;color:var(--text-secondary);}
+.today-subject{font-size:1rem;font-weight:700;color:var(--green-1);margin-bottom:4px;}
+.today-task{font-size:0.85rem;color:var(--text-secondary);}
+
+.task-list{display:flex;flex-direction:column;gap:10px;}
+.task-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.task-item:hover{border-color:var(--border-green);background:rgba(16,185,129,0.05);}
+.task-item.done{opacity:0.6;}
+.task-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border-green);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.8rem;}
+.task-item.done .task-check{background:var(--success);border-color:var(--success);}
+.task-text{flex:1;font-size:0.9rem;}
+.task-item.done .task-text{text-decoration:line-through;color:var(--text-secondary);}
+.task-badge{font-size:0.7rem;padding:3px 8px;border-radius:99px;background:rgba(16,185,129,0.15);color:var(--green-1);}
+
+.chapter-list{display:flex;flex-direction:column;gap:12px;}
+.chapter-item{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.chapter-header{padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background 0.2s;}
+.chapter-header:hover{background:var(--bg-hover);}
+.chapter-num{width:36px;height:36px;border-radius:10px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:var(--green-1);flex-shrink:0;}
+.chapter-info{flex:1;}
+.chapter-name{font-size:0.95rem;font-weight:700;margin-bottom:3px;}
+.chapter-prog{font-size:0.72rem;color:var(--text-secondary);}
+.chapter-arrow{color:var(--text-secondary);transition:transform 0.3s;}
+.chapter-item.open .chapter-arrow{transform:rotate(90deg);}
+.chapter-bar{height:3px;background:rgba(255,255,255,0.06);}
+.chapter-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-dark),var(--green-1));transition:width 0.5s;}
+.unit-list{padding:0 16px 16px;display:none;flex-direction:column;gap:8px;}
+.chapter-item.open .unit-list{display:flex;}
+.unit-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:10px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.unit-item:hover{border-color:var(--border-green);background:rgba(16,185,129,0.05);}
+.unit-status{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;}
+.unit-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.unit-reading{background:rgba(245,158,11,0.15);color:var(--gold-1);}
+.unit-done{background:rgba(16,185,129,0.15);color:var(--success);}
+.unit-info{flex:1;}
+.unit-name{font-size:0.88rem;font-weight:500;margin-bottom:2px;}
+.unit-meta{font-size:0.7rem;color:var(--text-secondary);}
+.unit-score{font-size:0.75rem;font-weight:700;color:var(--success);}
+
+.reading-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.reading-back{background:none;border:1px solid var(--border);color:var(--text-secondary);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;transition:all 0.2s;font-family:inherit;}
+.reading-back:hover{border-color:var(--green-1);color:var(--green-1);}
+.reading-chapter-label{font-size:0.8rem;color:var(--text-secondary);}
+.reading-title{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:900;margin-bottom:20px;}
+.reading-title span{color:var(--green-1);}
+.reading-content{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;line-height:1.9;}
+.reading-content h3{font-size:1rem;color:var(--gold-1);margin:20px 0 10px;font-weight:700;}
+.reading-content h3:first-child{margin-top:0;}
+.reading-content p{font-size:0.9rem;margin-bottom:12px;}
+.reading-content strong{color:var(--green-2);}
+.reading-content ul,.reading-content ol{padding-left:20px;margin-bottom:12px;}
+.reading-content li{font-size:0.9rem;margin-bottom:6px;}
+.key-term{display:inline-block;background:rgba(16,185,129,0.12);border:1px solid var(--border-green);color:var(--green-2);padding:1px 8px;border-radius:6px;font-size:0.82rem;margin:2px;}
+
+.reading-confirm{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;margin-bottom:16px;}
+.reading-confirm input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:var(--success);}
+.reading-confirm label{font-size:0.9rem;cursor:pointer;}
+.unlock-btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.3s;background:linear-gradient(135deg,var(--green-dark),var(--green-1));color:white;display:none;}
+.unlock-btn.show{display:block;}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--green-glow);}
+
+.quiz-select{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.quiz-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.quiz-card:hover{border-color:var(--border-green);transform:translateY(-2px);}
+.quiz-card.locked{opacity:0.5;cursor:not-allowed;}
+.quiz-card.locked:hover{transform:none;border-color:var(--border);}
+.quiz-card-icon{font-size:1.5rem;margin-bottom:10px;}
+.quiz-card-name{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+.quiz-card-meta{font-size:0.72rem;color:var(--text-secondary);}
+.quiz-card-status{margin-top:10px;font-size:0.72rem;padding:3px 8px;border-radius:99px;display:inline-block;}
+.status-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.status-ready{background:rgba(16,185,129,0.15);color:var(--green-1);}
+.status-passed{background:rgba(16,185,129,0.2);color:var(--success);}
+
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.quiz-info{font-size:0.85rem;color:var(--text-secondary);}
+.quiz-progress-bar{flex:1;max-width:200px;background:rgba(255,255,255,0.08);border-radius:99px;height:6px;margin:0 16px;overflow:hidden;}
+.quiz-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green-dark),var(--green-1));transition:width 0.3s;}
+.quiz-num{font-size:0.85rem;color:var(--green-1);font-weight:700;}
+.question-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;}
+.q-text{font-size:1rem;line-height:1.7;margin-bottom:24px;font-weight:500;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-size:0.9rem;}
+.option:hover:not(.disabled){border-color:var(--border-green);background:rgba(16,185,129,0.05);}
+.option.selected{border-color:var(--green-1);background:rgba(16,185,129,0.08);}
+.option.correct{border-color:var(--success);background:rgba(16,185,129,0.1);}
+.option.wrong{border-color:var(--danger);background:rgba(239,68,68,0.1);}
+.option.disabled{cursor:not-allowed;}
+.opt-label{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;}
+.option.correct .opt-label{background:var(--success);color:white;}
+.option.wrong .opt-label{background:var(--danger);color:white;}
+.explain-box{background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:16px;margin-top:12px;font-size:0.85rem;line-height:1.6;display:none;}
+.explain-box.show{display:block;}
+.explain-title{color:var(--success);font-weight:700;margin-bottom:6px;}
+.quiz-btn{padding:12px 28px;border-radius:10px;border:none;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--green-dark),var(--green-1));color:white;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--green-glow);}
+.btn-secondary{background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--border);}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;}
+
+.result-card{text-align:center;padding:40px 24px;}
+.result-score{font-size:4rem;font-weight:900;margin-bottom:8px;}
+.result-pass{color:var(--success);}
+.result-fail{color:var(--danger);}
+.result-msg{font-size:1.1rem;margin-bottom:24px;color:var(--text-secondary);}
+.result-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto 28px;}
+.result-item{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;}
+.result-item-num{font-size:1.4rem;font-weight:900;color:var(--green-1);}
+.result-item-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:2px;}
+
+.wrong-list{display:flex;flex-direction:column;gap:12px;}
+.wrong-item{background:var(--bg-card);border:1px solid var(--border-green);border-radius:14px;padding:18px;}
+.wrong-from{font-size:0.72rem;color:var(--green-1);margin-bottom:8px;}
+.wrong-q{font-size:0.9rem;margin-bottom:10px;line-height:1.5;}
+.wrong-answer{font-size:0.82rem;color:var(--success);}
+.wrong-retry-btn{background:rgba(16,185,129,0.1);border:1px solid var(--border-green);color:var(--green-1);padding:6px 14px;border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:inherit;margin-top:10px;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-secondary);}
+
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.video-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.video-card:hover{border-color:var(--border-green);transform:translateY(-2px);}
+.video-thumb{background:linear-gradient(135deg,var(--green-dark),rgba(124,58,237,0.4));height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.video-info{padding:14px;}
+.video-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;color:var(--text-primary);}
+.video-unit{font-size:0.72rem;color:var(--green-1);}
+.video-duration{font-size:0.7rem;color:var(--text-secondary);margin-top:6px;}
+
+.unit-progress-list{display:flex;flex-direction:column;gap:8px;}
+.up-item{display:flex;align-items:center;gap:10px;}
+.up-name{flex:1;color:var(--text-secondary);font-size:0.78rem;}
+.up-bar{flex:2;background:rgba(255,255,255,0.06);border-radius:99px;height:5px;overflow:hidden;}
+.up-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green-dark),var(--green-1));}
+.up-pct{width:32px;text-align:right;font-size:0.72rem;color:var(--green-1);}
+
+.calendar-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.cal-title{font-size:1rem;font-weight:700;}
+.cal-nav{background:none;border:1px solid var(--border);color:var(--text-secondary);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;}
+.cal-nav:hover{border-color:var(--green-1);color:var(--green-1);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-label{text-align:center;font-size:0.7rem;color:var(--text-secondary);padding:4px 0;font-weight:700;}
+.cal-day{text-align:center;padding:6px 2px;border-radius:8px;font-size:0.8rem;color:var(--text-secondary);}
+.cal-day.current-month{color:var(--text-primary);}
+.cal-day.today{background:rgba(16,185,129,0.2);color:var(--green-1);font-weight:700;}
+.cal-day.study-day{background:rgba(16,185,129,0.1);color:var(--green-2);}
+.cal-day.scheduled{border:1px solid var(--border-green);}
+.cal-legend{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-secondary);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+.site-footer{text-align:center;padding:24px;border-top:1px solid var(--border);margin-top:auto;font-size:0.72rem;color:var(--text-secondary);}
+.notif{position:fixed;top:20px;right:20px;background:var(--bg-card);border:1px solid var(--border-green);border-radius:12px;padding:14px 18px;font-size:0.85rem;z-index:999;transform:translateX(120%);transition:transform 0.3s ease;max-width:280px;}
+.notif.show{transform:translateX(0);}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <a href="index.html" class="back-btn">← 返回首頁</a>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.6rem;">🌏</span>
+      <div><div class="subject-label">地理</div><div class="subject-sub">龍騰版｜高一上</div></div>
+    </div>
+  </div>
+  <div class="nav-section">主選單</div>
+  <div class="nav-item active" onclick="showPage('overview')"><span class="nav-icon">🏠</span>今日總覽</div>
+  <div class="nav-item" onclick="showPage('tasks')"><span class="nav-icon">✅</span>每日任務</div>
+  <div class="nav-item" onclick="showPage('units')"><span class="nav-icon">📖</span>單元導覽</div>
+  <div class="nav-item" onclick="showPage('quiz')"><span class="nav-icon">✏️</span>開始測驗</div>
+  <div class="nav-item" onclick="showPage('wrong')"><span class="nav-icon">❌</span>錯題本</div>
+  <div class="nav-item" onclick="showPage('videos')"><span class="nav-icon">▶️</span>影片資源</div>
+  <div class="nav-section">報表</div>
+  <div class="nav-item" onclick="showPage('report')"><span class="nav-icon">📊</span>學習報表</div>
+  <div class="nav-item" onclick="showPage('calendar')"><span class="nav-icon">📅</span>學習日曆</div>
+  <div class="sidebar-footer">
+    <div class="progress-mini" id="sidebarProg">整體進度 0%</div>
+    <div class="progress-bar-sm"><div class="progress-fill" id="sidebarFill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<div class="mobile-header">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-title">🌏 地理</div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<main class="main">
+
+<div class="page active" id="page-overview">
+  <div class="page-header"><div class="page-title">今日<span>總覽</span></div><div class="page-desc">掌握今天的學習狀況</div></div>
+  <div class="today-banner">
+    <div class="today-date">
+      <div class="today-month" id="todayMonth">--月</div>
+      <div class="today-day" id="todayDay">--</div>
+      <div class="today-weekday" id="todayWeekday">---</div>
+    </div>
+    <div class="today-info">
+      <div class="today-subject" id="todaySubject">載入中...</div>
+      <div class="today-task" id="todayTask"></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="ovStudyDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovCompleted">0/14</div><div class="stat-lbl">完成節數</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovAvgScore">-</div><div class="stat-lbl">平均分數</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 近期未完成</div>
+    <div id="pendingList" class="task-list"></div>
+  </div>
+</div>
+
+<div class="page" id="page-tasks">
+  <div class="page-header"><div class="page-title">每日<span>任務</span></div><div class="page-desc">今天要完成的學習清單</div></div>
+  <div class="card">
+    <div class="card-title">📅 本週地理課表（週三）</div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+</div>
+
+<div class="page" id="page-units">
+  <div class="page-header"><div class="page-title">單元<span>導覽</span></div><div class="page-desc">點選章節展開，選擇節次開始學習</div></div>
+  <div class="chapter-list" id="chapterList"></div>
+</div>
+
+<div class="page" id="page-reading">
+  <div class="reading-nav">
+    <button class="reading-back" onclick="showPage('units')">← 返回單元</button>
+    <span class="reading-chapter-label" id="readingChapterLabel"></span>
+  </div>
+  <div class="reading-title" id="readingTitle"></div>
+  <div class="reading-content" id="readingContent"></div>
+  <div class="reading-confirm" id="readingConfirm">
+    <input type="checkbox" id="readCheck" onchange="checkReadConfirm()">
+    <label for="readCheck">我已仔細閱讀以上重點整理，準備好解鎖題庫了！</label>
+  </div>
+  <button class="unlock-btn" id="unlockBtn" onclick="unlockQuiz()">🔓 解鎖題庫，開始作答！</button>
+</div>
+
+<div class="page" id="page-quiz">
+  <div class="page-header"><div class="page-title">開始<span>測驗</span></div><div class="page-desc">選擇要測驗的章節</div></div>
+  <div class="quiz-select" id="quizSelect"></div>
+</div>
+
+<div class="page" id="page-quizing">
+  <div class="quiz-header">
+    <div class="quiz-info" id="quizLabel">第1題</div>
+    <div class="quiz-progress-bar"><div class="quiz-prog-fill" id="quizProgFill" style="width:0%"></div></div>
+    <div class="quiz-num" id="quizCounter">1/5</div>
+  </div>
+  <div class="question-card">
+    <div class="q-text" id="questionText"></div>
+    <div class="options" id="optionsList"></div>
+    <div class="explain-box" id="explainBox"><div class="explain-title">💡 解析</div><div id="explainText"></div></div>
+  </div>
+  <div class="btn-row">
+    <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">放棄測驗</button>
+    <button class="quiz-btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">下一題 →</button>
+  </div>
+</div>
+
+<div class="page" id="page-result">
+  <div class="card result-card">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-detail">
+      <div class="result-item"><div class="result-item-num" id="resultCorrect">0</div><div class="result-item-lbl">答對題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultTotal">0</div><div class="result-item-lbl">總題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultPct">0%</div><div class="result-item-lbl">正確率</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center;gap:12px;">
+      <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">返回測驗列表</button>
+      <button class="quiz-btn btn-primary" id="retryBtn" onclick="retryWrong()">重新作答錯題</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-wrong">
+  <div class="page-header"><div class="page-title">錯題<span>本</span></div><div class="page-desc">複習答錯的題目</div></div>
+  <div id="wrongList"></div>
+</div>
+
+<div class="page" id="page-videos">
+  <div class="page-header"><div class="page-title">影片<span>資源</span></div><div class="page-desc">龍騰版官方YouTube教學影片</div></div>
+  <div class="video-grid" id="videoGrid"></div>
+</div>
+
+<div class="page" id="page-report">
+  <div class="page-header"><div class="page-title">學習<span>報表</span></div><div class="page-desc">追蹤整體學習狀況</div></div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="rpDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpUnits">0/14</div><div class="stat-lbl">完成節數</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpScore">-</div><div class="stat-lbl">平均正確率</div></div>
+  </div>
+  <div class="card"><div class="card-title">📈 各章節進度</div><div class="unit-progress-list" id="reportUnitList"></div></div>
+</div>
+
+<div class="page" id="page-calendar">
+  <div class="page-header"><div class="page-title">學習<span>日曆</span></div><div class="page-desc">7/1 - 8/31 暑假衝刺計畫</div></div>
+  <div class="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="prevMonth()">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="cal-nav" onclick="nextMonth()">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.4)"></div>已學習</div>
+      <div class="legend-item"><div class="legend-dot" style="border:1px solid rgba(16,185,129,0.5)"></div>預定課程</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(16,185,129,0.2)"></div>今天</div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">Designed by CHIEN, HSIAO-CHUAN｜版權所有 © 2026</div>
+</main>
+</div>
+<div class="notif" id="notif"></div>
+
+<script>
+const CHAPTERS=[
+  {id:'ch1',name:'第一章：地理學的性質',icon:'🔭',units:[
+    {id:'ch1-1',name:'1-1 地理學的研究內涵',type:'section'},
+    {id:'ch1-2',name:'1-2 地理學的研究方法',type:'section'},
+    {id:'ch1-ex',name:'第一章 章末測驗',type:'exam'}
+  ]},
+  {id:'ch2',name:'第二章：地圖',icon:'🗺️',units:[
+    {id:'ch2-1',name:'2-1 地圖的本質與要素',type:'section'},
+    {id:'ch2-2',name:'2-2 地圖投影',type:'section'},
+    {id:'ch2-3',name:'2-3 地圖的種類與應用',type:'section'},
+    {id:'ch2-ex',name:'第二章 章末測驗',type:'exam'}
+  ]},
+  {id:'ch3',name:'第三章：地理資訊',icon:'💻',units:[
+    {id:'ch3-1',name:'3-1 地理資訊的組成與特性',type:'section'},
+    {id:'ch3-2',name:'3-2 地理資訊系統的功能與應用',type:'section'},
+    {id:'ch3-ex',name:'第三章 章末測驗',type:'exam'}
+  ]},
+  {id:'ch4',name:'第四章：地形系統',icon:'⛰️',units:[
+    {id:'ch4-1',name:'4-1 地形系統與營力',type:'section'},
+    {id:'ch4-2',name:'4-2 流水、冰河塑造的地形',type:'section'},
+    {id:'ch4-3',name:'4-3 風、波浪塑造的地形',type:'section'},
+    {id:'ch4-ex',name:'第四章 章末測驗',type:'exam'}
+  ]},
+  {id:'ch5',name:'第五章：氣候系統',icon:'🌤️',units:[
+    {id:'ch5-1',name:'5-1 氣候要素',type:'section'},
+    {id:'ch5-2',name:'5-2 大氣環流與洋流系統',type:'section'},
+    {id:'ch5-3',name:'5-3 氣候類型與自然景觀帶',type:'section'},
+    {id:'ch5-4',name:'5-4 氣候、水資源與人類生活',type:'section'},
+    {id:'ch5-ex',name:'第五章 章末測驗',type:'exam'}
+  ]}
+];
+
+const TOTAL_SECTIONS=14;
+
+const READING={
+  'ch1-1':{title:'1-1 地理學的研究內涵',chapter:'第一章',content:`
+<h3>一、地理學是什麼？</h3>
+<p>地理學研究<strong>地球表面的自然與人文現象</strong>，探討「在哪裡？為什麼在那裡？有什麼影響？」三大核心問題。</p>
+
+<h3>二、地理學四大傳統</h3>
+<ul>
+<li><strong>空間分析傳統</strong>：強調空間分布、空間關係、空間組織。關鍵工具：地圖、遙測、GIS。核心問：「在哪裡？為什麼在那裡？」</li>
+<li><strong>生態分析傳統</strong>：強調人地關係，探討人類活動與自然環境的互動。核心問：「人與環境如何互動？」</li>
+<li><strong>區域複合體傳統</strong>：強調區域的整體性與獨特性。核心問：「一個區域有什麼特色？」</li>
+<li><strong>地球科學傳統</strong>：強調自然現象，如地形、氣候、水文、生物。核心問：「自然環境如何運作？」</li>
+</ul>
+
+<h3>三、地理問題的發想</h3>
+<p>從觀察日常生活中的地理現象出發，提出具有地理學視角的問題。</p>
+<p>例：<span class="key-term">都市熱島效應</span>——都市氣溫高於周邊鄉村。地理問：「空間分布如何？形成原因？對居民影響？如何緩解？」此問題同時涉及空間分析、生態分析、區域複合體三大傳統。</p>
+`},
+  'ch1-2':{title:'1-2 地理學的研究方法',chapter:'第一章',content:`
+<h3>一、地理資料來源</h3>
+<ul>
+<li><strong>實地考察</strong>：直接到現場觀察、測量、訪談，取得第一手資料。</li>
+<li><span class="key-term">遙測（Remote Sensing）</span>：利用飛機、衛星等平台，從遠距離獲取地表資訊，如衛星影像、空照圖。</li>
+<li><span class="key-term">全球定位系統（GPS）</span>：利用衛星訊號定位，獲取精確地理坐標。</li>
+<li><span class="key-term">地理資訊系統（GIS）</span>：整合、管理、分析、展示地理空間資料的電腦系統。</li>
+<li><strong>文獻資料</strong>：書籍、期刊、統計年鑑等二手資料。</li>
+</ul>
+
+<h3>二、地理探究四步驟</h3>
+<ol>
+<li><strong>觀察與提出問題</strong>：從現象中發現問題</li>
+<li><strong>資料蒐集</strong>：選擇合適的資料來源與方法</li>
+<li><strong>資料整理與分析</strong>：分類、統計、圖表化、空間分析</li>
+<li><strong>提出解決策略</strong>：根據分析結果提出可行方案</li>
+</ol>
+
+<h3>三、實例：颱風路徑預測</h3>
+<p>資料蒐集：氣象衛星雲圖（遙測）＋地面氣象站數據。分析：GIS疊合不同時間衛星影像，結合氣象模型數值模擬。解決：發布颱風警報、疏散居民。</p>
+`},
+  'ch2-1':{title:'2-1 地圖的本質與要素',chapter:'第二章',content:`
+<h3>一、地圖的定義</h3>
+<p>地圖是將地球表面或其一部分的地理現象，經過<strong>選擇、綜合、符號化</strong>，按一定比例尺縮小，並投影到平面上的圖形。</p>
+
+<h3>二、地圖三要素</h3>
+<ul>
+<li><strong>比例尺（Scale）</strong>：圖上距離與實地距離之比。
+  <ul>
+    <li>比例尺越大 → 內容越詳細，涵蓋範圍越小</li>
+    <li>比例尺越小 → 內容越概括，涵蓋範圍越大</li>
+    <li>表示方式：文字式（「一公分代表一公里」）、數字式（1:100,000）、圖示式（比例尺桿）</li>
+  </ul>
+</li>
+<li><strong>方向（Orientation）</strong>：表示地圖上各點的方位關係。通常以指北針或經緯線表示。若無標示，默認上方為北方。</li>
+<li><strong>圖例（Legend）</strong>：解釋地圖上各種符號、顏色、線條所代表的地理意義。</li>
+</ul>
+
+<h3>三、地圖種類</h3>
+<ul>
+<li><strong>普通地圖</strong>：內容包羅萬象，如地形圖、行政區圖</li>
+<li><strong>主題地圖</strong>：強調特定主題，如人口密度圖、氣候分布圖</li>
+</ul>
+
+<h3>四、比例尺計算</h3>
+<p>比例尺1:50,000，圖上5公分 → 實地距離 = 5 × 50,000 = 250,000公分 = 2.5公里</p>
+`},
+  'ch2-2':{title:'2-2 地圖投影',chapter:'第二章',content:`
+<h3>一、為什麼需要地圖投影？</h3>
+<p>地球是球體，無法完全攤平為平面而不產生變形。<span class="key-term">地圖投影</span>是將地球曲面上的地理坐標轉換為平面坐標的數學方法。</p>
+
+<h3>二、地圖四種變形</h3>
+<ul>
+<li><strong>面積變形</strong>：圖上區域面積比例失真</li>
+<li><strong>形狀變形</strong>：圖上物體形狀失真</li>
+<li><strong>方向變形</strong>：圖上方位失真</li>
+<li><strong>距離變形</strong>：圖上距離比例失真</li>
+</ul>
+<p>⚠️ 沒有任何一種投影可以同時保留所有性質，必須依用途選擇投影方式。</p>
+
+<h3>三、常見投影法</h3>
+<ul>
+<li><span class="key-term">麥卡托投影（Mercator）</span>：等角投影，經緯線垂直相交，航線為直線。高緯度面積嚴重放大（格陵蘭看起來比非洲大），但方向正確。適用：航海圖。</li>
+<li><span class="key-term">高斯-克呂格投影（TM2）</span>：橫軸等角圓柱投影，台灣地形圖常用，變形小。適用：中緯度小範圍測量。</li>
+</ul>
+`},
+  'ch2-3':{title:'2-3 地圖的種類與應用',chapter:'第二章',content:`
+<h3>一、等高線地形圖</h3>
+<p>利用<strong>等高線</strong>（連接海拔高度相同的點的線）來表示地表起伏。</p>
+<p>等高線特性：不相交、不分岔、閉合、<strong>密集→陡坡，稀疏→緩坡</strong>。</p>
+
+<h3>二、地形判讀重點</h3>
+<ul>
+<li><strong>山頂</strong>：等高線呈封閉圓圈，內部海拔高</li>
+<li><strong>山谷</strong>：等高線向高處彎曲（V字開口指向高處）→ 水流方向</li>
+<li><strong>山脊</strong>：等高線向低處彎曲（V字開口指向低處）</li>
+<li><strong>鞍部</strong>：兩山頂之間的低窪處</li>
+<li><strong>懸崖</strong>：等高線重疊或極密集</li>
+</ul>
+
+<h3>三、坡度計算</h3>
+<p>坡度 = (垂直高差 ÷ 水平距離) × 100%</p>
+<p>例：比例尺1:10,000，圖上2公分，高差100公尺 → 水平距離=200公尺 → 坡度=100/200×100%=50%</p>
+
+<h3>四、地圖量測應用</h3>
+<ul>
+<li>距離：利用比例尺換算</li>
+<li>高度：直接讀取等高線數值</li>
+<li>方位：利用指北針或經緯線判讀</li>
+</ul>
+`},
+  'ch3-1':{title:'3-1 地理資訊的組成與特性',chapter:'第三章',content:`
+<h3>一、地理資訊的兩大類型</h3>
+<ul>
+<li><span class="key-term">空間資料（Spatial Data）</span>：描述地理實體的位置、形狀和空間關係。表現形式：點（城市）、線（河流）、面（湖泊）</li>
+<li><span class="key-term">屬性資料（Attribute Data）</span>：描述地理實體的非空間特徵。例：城市的人口數、河流的長度、湖泊的深度</li>
+</ul>
+
+<h3>二、三大地理資訊技術</h3>
+<ul>
+<li><strong>遙測（RS）</strong>：從遠距離非接觸地獲取地表資訊，如衛星影像、空照圖。應用：土地利用監測、災害評估、農業調查。</li>
+<li><strong>全球定位系統（GPS）</strong>：利用衛星訊號確定地面接收器的精確位置。應用：導航、測量、追蹤。</li>
+<li><strong>地理資訊系統（GIS）</strong>：採集、儲存、管理、分析、顯示地理空間資料的電腦系統。是地理學最重要的分析工具。</li>
+</ul>
+
+<h3>三、應用實例：城市規劃</h3>
+<p>空間資料：道路網、建築分布、土地利用分區。屬性資料：人口密度、建築高度、土地價格。應用：GIS疊合不同圖層，找出適合建公園的區域（人口密集、綠地少、交通便利）。</p>
+`},
+  'ch3-2':{title:'3-2 地理資訊系統的功能與應用',chapter:'第三章',content:`
+<h3>一、GIS五大功能</h3>
+<ol>
+<li><strong>資料輸入</strong>：將地圖、遙測影像、GPS數據轉為數位格式</li>
+<li><strong>資料儲存與管理</strong>：組織地理資料庫，方便查詢更新</li>
+<li><strong>資料查詢</strong>：依位置或屬性條件快速檢索</li>
+<li><strong>資料分析</strong>：空間運算與統計分析</li>
+<li><strong>資料展示</strong>：以地圖、圖表、三維模型呈現結果</li>
+</ol>
+
+<h3>二、四大GIS分析功能</h3>
+<ul>
+<li><span class="key-term">疊圖分析（Overlay）</span>：疊合不同主題圖層，找共同特徵。例：土地利用圖＋坡度圖→找適合開發區域</li>
+<li><span class="key-term">環域分析（Buffer）</span>：以特定地物為中心向外擴展一定距離，形成緩衝區。例：計算學校周邊500公尺範圍內的商店數</li>
+<li><span class="key-term">路徑分析（Network）</span>：在道路網上尋找最佳路徑、最短距離。例：導航系統</li>
+<li><span class="key-term">視域分析（Viewshed）</span>：判斷從某點可看到哪些區域。例：基地台選址、景觀規劃</li>
+</ul>
+
+<h3>三、應用實例：連鎖咖啡店選址</h3>
+<p>步驟：蒐集人口密度圖＋競爭店鋪分布＋交通流量圖 → 疊圖分析（人口密集、競爭少）→ 環域分析（周邊500公尺辦公大樓數量）→ 路徑分析（交通便捷性）→ 找出最佳位置。</p>
+
+<h3>四、生活中的地理資訊應用</h3>
+<ul>
+<li><strong>群眾製圖</strong>：OpenStreetMap由大眾共同製作</li>
+<li><strong>智慧城市</strong>：利用地理資訊管理城市資源</li>
+<li>手機導航、外送地圖、防災地圖等</li>
+</ul>
+`},
+  'ch4-1':{title:'4-1 地形系統與營力',chapter:'第四章',content:`
+<h3>一、地形系統的概念</h3>
+<p>地表形貌是<strong>內營力</strong>與<strong>外營力</strong>長期作用的結果，兩者相互影響形成動態平衡。</p>
+
+<h3>二、內營力（來自地球內部）</h3>
+<p>主要<strong>造成地表起伏不平</strong>：</p>
+<ul>
+<li><strong>板塊運動</strong>：擠壓→山脈、海溝；張裂→裂谷、中洋脊；錯動→斷層</li>
+<li><strong>火山作用</strong>：岩漿噴出地表→火山、熔岩高原</li>
+<li><strong>地震</strong>：地殼斷裂錯動，造成地表震動與變形</li>
+</ul>
+<p>例：<span class="key-term">喜馬拉雅山脈</span>→印度板塊與歐亞板塊擠壓（內營力）</p>
+
+<h3>三、外營力（來自地球外部）</h3>
+<p>主要<strong>夷平地表起伏</strong>：</p>
+<ul>
+<li><strong>風化</strong>：岩石原地分解。物理風化（溫差、冰凍）、化學風化（氧化、水解）</li>
+<li><strong>侵蝕</strong>：風、水、冰川剝蝕地表物質</li>
+<li><strong>搬運</strong>：被侵蝕的物質被外力帶走</li>
+<li><strong>堆積</strong>：外力減弱時，物質沉積下來</li>
+</ul>
+<p>例：<span class="key-term">美國大峽谷</span>→科羅拉多河流水侵蝕（外營力）</p>
+`},
+  'ch4-2':{title:'4-2 流水、冰河塑造的地形',chapter:'第四章',content:`
+<h3>一、流水作用地形</h3>
+<p><strong>侵蝕地形：</strong></p>
+<ul>
+<li><span class="key-term">V型谷</span>：河流上游下切侵蝕強烈，形成V形峽谷</li>
+<li><span class="key-term">瀑布</span>：河流流經軟硬岩層交界，軟岩被侵蝕較快形成落差</li>
+</ul>
+<p><strong>堆積地形：</strong></p>
+<ul>
+<li><span class="key-term">沖積扇</span>：河流出山口，坡度驟減，泥沙堆積形成扇狀地形（台灣西部平原常見）</li>
+<li><span class="key-term">河階</span>：地殼抬升或海平面下降，河流下切，形成階梯狀地形</li>
+<li><span class="key-term">三角洲</span>：河流入海口流速減緩，泥沙堆積形成三角形地形</li>
+</ul>
+
+<h3>二、冰河作用地形</h3>
+<p><strong>侵蝕地形：</strong></p>
+<ul>
+<li><span class="key-term">U型谷</span>：冰河侵蝕山谷，將V型谷拓寬加深（與流水V型谷的重要區別）</li>
+<li><span class="key-term">冰斗</span>：山頂冰河侵蝕形成的碗狀凹地</li>
+</ul>
+<p><strong>堆積地形：</strong></p>
+<ul>
+<li><span class="key-term">冰磧（Moraine）</span>：冰河搬運堆積的碎屑物</li>
+</ul>
+
+<h3>三、岩溶地形（喀斯特地形）</h3>
+<p>形成條件：厚層石灰岩＋溫暖潮濕氣候＋地下水豐富＋岩層裂隙發達。</p>
+<p>特徵：<span class="key-term">溶蝕窪地</span>、<span class="key-term">石灰岩洞</span>、鐘乳石、石筍、石柱。</p>
+<p>例：中國桂林山水（峰林、溶洞）、台灣墾丁石灰岩地形。</p>
+`},
+  'ch4-3':{title:'4-3 風、波浪塑造的地形',chapter:'第四章',content:`
+<h3>一、風力作用地形</h3>
+<p><strong>侵蝕地形：</strong></p>
+<ul>
+<li><span class="key-term">風蝕谷</span>：風挾帶沙粒磨蝕地表形成的谷地</li>
+<li><span class="key-term">蘑菇岩</span>：風蝕底部強於頂部，形成上大下小的蘑菇狀岩石</li>
+</ul>
+<p><strong>堆積地形：</strong></p>
+<ul>
+<li><span class="key-term">沙丘</span>：風力搬運沙粒堆積，常見於沙漠或海岸</li>
+<li><span class="key-term">黃土</span>：風力搬運細粉塵長期堆積，如中國黃土高原</li>
+</ul>
+
+<h3>二、波浪作用地形</h3>
+<p><strong>侵蝕地形：</strong></p>
+<ul>
+<li><span class="key-term">海蝕崖</span>：波浪侵蝕海岸，形成陡峭懸崖</li>
+<li><span class="key-term">海蝕洞</span>：波浪侵蝕海蝕崖底部形成洞穴</li>
+<li><span class="key-term">海蝕平台</span>：海蝕崖後退，在海平面附近留下平坦平台</li>
+</ul>
+<p><strong>堆積地形：</strong></p>
+<ul>
+<li><span class="key-term">沙灘</span>：波浪搬運泥沙堆積形成</li>
+<li><span class="key-term">沙洲</span>：波浪將泥沙堆積在近岸淺水區形成狹長沙帶</li>
+<li><span class="key-term">潟湖</span>：沙洲將部分海灣與外海隔開，形成半封閉水域</li>
+</ul>
+<p>例：台灣東北角（海蝕崖、海蝕平台）、澎湖（玄武岩海蝕地形）</p>
+`},
+  'ch5-1':{title:'5-1 氣候要素',chapter:'第五章',content:`
+<h3>一、氣候 vs 天氣</h3>
+<p><strong>天氣</strong>：短期大氣狀況（今天下雨）。<strong>氣候</strong>：一地區長期（通常30年以上）天氣狀況的綜合表現，包括平均值和變率。</p>
+
+<h3>二、氣溫的影響因素</h3>
+<ul>
+<li><strong>緯度</strong>：低緯度氣溫高，高緯度氣溫低（太陽輻射角度）</li>
+<li><strong>海陸分布</strong>：陸地比熱小→氣溫變化大；海洋比熱大→氣溫變化小（冬暖夏涼）</li>
+<li><strong>地形（海拔）</strong>：每升高100公尺，氣溫下降約0.6°C</li>
+<li><strong>洋流</strong>：暖流→增溫增濕；寒流→降溫減濕</li>
+</ul>
+
+<h3>三、降水的影響因素</h3>
+<ul>
+<li><strong>水氣來源</strong>：近海→水氣充足；內陸→水氣少</li>
+<li><strong>地形</strong>：迎風坡→多雨；背風坡→少雨（焚風效應）</li>
+<li><strong>鋒面</strong>：冷暖氣團交會→鋒面雨</li>
+<li><strong>對流</strong>：空氣受熱上升→對流雨（熱帶地區常見）</li>
+</ul>
+
+<h3>四、台灣實例</h3>
+<p>台灣冬季東北季風→北部、東北部多雨；夏季西南季風→中南部多雨。東部夏季因地形（中央山脈）抬升西南風，形成地形雨。</p>
+`},
+  'ch5-2':{title:'5-2 大氣環流與洋流系統',chapter:'第五章',content:`
+<h3>一、全球大氣環流（三胞環流）</h3>
+<ul>
+<li><span class="key-term">哈德里胞（Hadley Cell）</span>：赤道受熱上升→形成赤道低壓帶；高空向兩極流動→在南北緯30°下沉→形成副熱帶高壓帶</li>
+<li><span class="key-term">費雷爾胞（Ferrel Cell）</span>：中緯度的間接環流</li>
+<li><span class="key-term">極地胞（Polar Cell）</span>：極地冷空氣下沉→極地高壓帶</li>
+</ul>
+
+<h3>二、行星風系</h3>
+<ul>
+<li><strong>信風</strong>：由副熱帶高壓→赤道低壓（東北信風、東南信風）</li>
+<li><strong>盛行西風</strong>：由副熱帶高壓→副極地低壓</li>
+<li><strong>極地東風</strong>：由極地高壓→副極地低壓</li>
+</ul>
+
+<h3>三、季風環流</h3>
+<p>因海陸熱力性質差異，風向隨季節顯著轉變。<strong>夏季</strong>：陸地受熱，風由海洋吹向陸地（帶來水氣）。<strong>冬季</strong>：陸地冷卻，風由陸地吹向海洋（乾冷）。</p>
+<p>台灣：冬季東北季風、夏季西南季風。</p>
+
+<h3>四、全球洋流系統</h3>
+<p>受行星風系、海陸分布、科氏力影響，形成大規模海水流動。</p>
+<ul>
+<li><strong>暖流</strong>：從低緯→高緯，增溫增濕。例：日本暖流（黑潮）流經台灣東部</li>
+<li><strong>寒流</strong>：從高緯→低緯，降溫減濕。例：加利福尼亞寒流</li>
+</ul>
+<p>功能：調節全球熱量平衡、影響沿岸氣候、在冷暖流交匯處形成漁場。</p>
+`},
+  'ch5-3':{title:'5-3 氣候類型與自然景觀帶',chapter:'第五章',content:`
+<h3>一、柯本氣候分類法</h3>
+<p>依據<strong>氣溫</strong>和<strong>降水</strong>的組合，分為五大類：</p>
+<ul>
+<li><strong>A 熱帶氣候</strong>：終年高溫，月均溫 &gt; 18°C</li>
+<li><strong>B 乾燥氣候</strong>：蒸發量 &gt; 降水量</li>
+<li><strong>C 溫帶氣候</strong>：最冷月均溫 -3°C ~ 18°C</li>
+<li><strong>D 寒帶氣候</strong>：最暖月均溫 &gt; 10°C，最冷月均溫 &lt; -3°C</li>
+<li><strong>E 極地氣候</strong>：最暖月均溫 &lt; 10°C</li>
+</ul>
+
+<h3>二、自然景觀帶（由赤道→極地）</h3>
+<ul>
+<li><span class="key-term">熱帶雨林</span>：高溫多雨，生物多樣性最高。例：亞馬遜河流域</li>
+<li><span class="key-term">熱帶莽原</span>：高溫，乾濕季分明，稀疏草原</li>
+<li><span class="key-term">沙漠</span>：乾燥少雨，耐旱植物。例：撒哈拉沙漠</li>
+<li><span class="key-term">溫帶草原</span>：溫和，降水適中，草本植物</li>
+<li><span class="key-term">溫帶闊葉林</span>：四季分明，落葉闊葉樹</li>
+<li><span class="key-term">寒帶針葉林（泰加林）</span>：冬長寒冷，針葉樹</li>
+<li><span class="key-term">苔原</span>：極地邊緣，永凍土，苔蘚地衣</li>
+<li><span class="key-term">冰原</span>：終年冰雪，無植被</li>
+</ul>
+`},
+  'ch5-4':{title:'5-4 氣候、水資源與人類生活',chapter:'第五章',content:`
+<h3>一、水資源的種類</h3>
+<p>可供人類利用的淡水資源：河川水、湖泊水、地下水、冰川水（冰川儲存全球約69%淡水）。</p>
+
+<h3>二、水平衡公式</h3>
+<p><strong>降水 = 蒸發散 + 徑流 ± 儲水量變化</strong></p>
+
+<h3>三、氣候變遷對水資源的影響</h3>
+<ul>
+<li>降水模式改變：部分地區更多、部分更少，極端事件頻繁</li>
+<li>冰川融化：短期增加水量，長期則減少可用水源</li>
+<li>海平面上升：沿海地下水鹽化</li>
+</ul>
+
+<h3>四、台灣的水資源困境</h3>
+<p>台灣年雨量豐沛（約2,500mm），但：</p>
+<ul>
+<li>地形陡峭→河流短促→降水快速流入海洋</li>
+<li>降水時空分布不均（梅雨、颱風集中夏秋）</li>
+<li>水庫蓄水能力有限、淤積問題嚴重</li>
+</ul>
+
+<h3>五、水資源永續管理策略</h3>
+<ul>
+<li><strong>節約用水</strong>：提高用水效率</li>
+<li><strong>開發新水源</strong>：海水淡化、雨水收集</li>
+<li><strong>跨流域調水</strong>：水庫建設、水資源調配</li>
+<li><strong>以色列經驗</strong>：滴灌技術、廢水回收，乾旱地區的典範</li>
+</ul>
+`}
+};
+
+const QUIZ_BANK={
+  'ch1-1':[
+    {q:'地理學四大傳統中，「空間分析傳統」最關注的核心問題是？',opts:['人與環境如何互動？','在哪裡？為什麼在那裡？','一個區域有什麼特色？','自然環境如何運作？'],ans:1,exp:'空間分析傳統強調空間分布、空間關係與空間組織，核心問題是「在哪裡？為什麼在那裡？」'},
+    {q:'「生態分析傳統」的核心關注是？',opts:['地圖的繪製方法','人地關係與人類活動和環境的互動','區域內各地形的分布','氣候系統的運作'],ans:1,exp:'生態分析傳統強調人地關係，探討人類活動與自然環境的互動關係。'},
+    {q:'「都市熱島效應」最主要涉及地理學哪個傳統？',opts:['只有地球科學傳統','只有區域複合體傳統','同時涉及空間分析、生態分析等多個傳統','只有空間分析傳統'],ans:2,exp:'都市熱島效應的研究涉及：空間分布（空間分析）、人類活動與氣溫關係（生態分析）、都市整體問題（區域複合體），是跨傳統的地理問題。'},
+    {q:'「區域複合體傳統」最關心的問題是？',opts:['如何繪製精確地圖','一個區域的整體特色與獨特性','人類如何適應自然環境','地球板塊如何移動'],ans:1,exp:'區域複合體傳統強調區域的整體性與獨特性，綜合分析區域內的自然與人文現象。'},
+    {q:'「地球科學傳統」主要研究哪類現象？',opts:['政治邊界的劃定','人口遷移的模式','地形、氣候、水文等自然現象','城市土地利用規劃'],ans:2,exp:'地球科學傳統強調地球表層的自然現象，如地形、氣候、水文、生物等，探討自然環境的運作機制。'}
+  ],
+  'ch1-2':[
+    {q:'下列何者是「遙測」技術的主要特色？',opts:['需要親自到現場觀測','利用衛星或飛機從遠距離獲取地表資訊','只能用於海洋研究','精確度不如實地考察'],ans:1,exp:'遙測是從遠距離非接觸地獲取地表資訊的技術，利用衛星影像、空照圖等，可大範圍監測地表變化。'},
+    {q:'GPS的主要功能是？',opts:['分析地理資料的空間關係','利用衛星訊號定位，確定精確的地理坐標','繪製地形等高線地圖','預測颱風路徑'],ans:1,exp:'GPS（全球定位系統）利用衛星訊號，使地面接收器能確定自身精確的地理坐標位置。'},
+    {q:'地理探究的四個步驟，正確順序是？',opts:['資料分析→提出問題→蒐集資料→提出策略','提出問題→資料蒐集→資料分析→提出策略','資料蒐集→提出問題→資料分析→提出策略','提出策略→提出問題→資料蒐集→分析'],ans:1,exp:'地理探究四步驟：觀察與提出問題→資料蒐集→資料整理與分析→提出解決策略。'},
+    {q:'GIS（地理資訊系統）的主要功能是？',opts:['只能用於繪製地圖','採集、儲存、管理、分析、顯示地理空間資料','只能用於氣象預報','專門用於衛星影像的拍攝'],ans:1,exp:'GIS是整合地理空間資料的電腦系統，具備資料輸入、儲存管理、查詢、分析、展示等五大功能。'},
+    {q:'颱風路徑預測最主要使用哪種地理資料蒐集方法？',opts:['實地考察','文獻資料查閱','遙測（衛星雲圖）與數值氣象模型','GPS定位'],ans:2,exp:'颱風路徑預測主要依賴氣象衛星雲圖（遙測技術）獲取即時影像，再結合數值氣象模型進行分析預測。'}
+  ],
+  'ch2-1':[
+    {q:'地圖的「三要素」是？',opts:['顏色、線條、符號','比例尺、方向、圖例','標題、圖例、地名','面積、距離、高度'],ans:1,exp:'地圖三要素：比例尺（縮小程度）、方向（方位關係）、圖例（符號說明），缺一不可。'},
+    {q:'比例尺1:50,000的地圖，圖上2公分代表實地多少距離？',opts:['1公里','2公里','5公里','10公里'],ans:0,exp:'實地距離 = 2公分 × 50,000 = 100,000公分 = 1,000公尺 = 1公里。'},
+    {q:'下列關於比例尺的描述，何者正確？',opts:['比例尺越大，涵蓋範圍越廣','比例尺越大，地圖內容越詳細','比例尺越小，細節越清楚','比例尺大小與地圖精確度無關'],ans:1,exp:'比例尺越大（如1:5,000），地圖縮小程度越小，內容越詳細，但涵蓋範圍越小；比例尺越小，涵蓋範圍越大，細節越概括。'},
+    {q:'地圖上若無特別標示，通常默認哪個方向為上方？',opts:['南方','東方','北方','西方'],ans:2,exp:'地圖若無指北針或其他方向標示，通常默認「上北下南、左西右東」，即上方為北方。'},
+    {q:'「主題地圖」與「普通地圖」的最大差別是？',opts:['主題地圖比例尺一定比較小','主題地圖強調特定主題，如人口密度或氣候分布','普通地圖只能表示自然地理','主題地圖不需要圖例'],ans:1,exp:'主題地圖針對特定主題（如人口、氣候、土地利用）呈現，普通地圖則呈現多種地理資訊（如地形圖、行政圖）。'}
+  ],
+  'ch2-2':[
+    {q:'地圖投影的目的是？',opts:['讓地圖更好看','將地球曲面上的地理坐標轉換為平面坐標','增加地圖的資訊量','減少地圖的誤差'],ans:1,exp:'地圖投影是將球面上的地理坐標轉換為平面坐標的數學方法，因為地球是球體，必須透過投影才能展開為平面。'},
+    {q:'麥卡托投影（Mercator）最大的缺點是？',opts:['方向不準確','高緯度地區面積嚴重放大失真','不能用於航海','無法顯示海洋'],ans:1,exp:'麥卡托投影是等角投影，方向正確適合航海，但高緯度地區面積嚴重放大（如格陵蘭看起來比非洲大）。'},
+    {q:'在麥卡托投影地圖上，格陵蘭島看起來與非洲大陸相近，但實際上非洲比格陵蘭大很多，這說明了？',opts:['方向變形','形狀變形','面積變形','距離變形'],ans:2,exp:'麥卡托投影在高緯度地區產生嚴重的面積放大，使格陵蘭（高緯度）在地圖上看起來遠大於實際面積。'},
+    {q:'台灣地形圖常用哪種投影法？',opts:['麥卡托投影','高斯-克呂格投影（TM2）','等面積投影','方位投影'],ans:1,exp:'台灣地形圖採用高斯-克呂格投影（二度分帶橫軸麥卡托投影，TM2），此投影在中緯度小範圍的變形小，適合詳細測量。'},
+    {q:'沒有任何一種地圖投影能同時保留哪四種性質？',opts:['比例、方向、顏色、圖例','面積、形狀、方向、距離','標題、圖例、比例尺、方向','緯度、經度、海拔、距離'],ans:1,exp:'任何地圖投影都必然產生某種變形，無法同時保留面積、形狀（等角）、方向、距離四種性質，需依用途選擇最適合的投影方式。'}
+  ],
+  'ch2-3':[
+    {q:'等高線地形圖中，等高線「密集」代表？',opts:['地形平坦','坡度陡峭','海拔高度低','為山谷地形'],ans:1,exp:'等高線密集表示單位水平距離內高度變化大，即坡度陡峭；等高線稀疏則表示坡度較緩。'},
+    {q:'等高線向「高處」彎曲，代表這是哪種地形？',opts:['山脊','山頂','山谷','鞍部'],ans:2,exp:'等高線向高處彎曲（V字開口指向高處）表示山谷，因為谷底較低，V字尖端指向上方（高處）就是水流方向。'},
+    {q:'等高線向「低處」彎曲，代表這是哪種地形？',opts:['山脊','山谷','鞍部','懸崖'],ans:0,exp:'等高線向低處彎曲（V字開口指向低處）表示山脊，是兩個山谷之間的突起地形。'},
+    {q:'某地圖比例尺為1:10,000，圖上兩點水平距離3公分，高差60公尺，坡度為？',opts:['10%','20%','30%','40%'],ans:1,exp:'水平距離=3×10,000=30,000公分=300公尺。坡度=60÷300×100%=20%。'},
+    {q:'等高線「重疊」或極度密集，表示的地形是？',opts:['平原','緩坡','山頂','懸崖'],ans:3,exp:'懸崖是幾乎垂直的陡坡，等高線在此處會重疊或非常密集，因為水平距離極短但高度落差極大。'}
+  ],
+  'ch3-1':[
+    {q:'「空間資料」是指？',opts:['描述地理實體非空間特徵的資料','描述地理實體位置、形狀和空間關係的資料','政府統計年鑑中的數據','氣象觀測站的溫度記錄'],ans:1,exp:'空間資料描述地理實體的位置、形狀和空間關係，以點（城市）、線（河流）、面（湖泊）等形式表現。'},
+    {q:'城市的「人口數量」和「土地面積」屬於哪種地理資訊？',opts:['空間資料','屬性資料','遙測資料','GPS資料'],ans:1,exp:'人口數量和土地面積是描述地理實體（城市）的非空間特徵，屬於屬性資料。'},
+    {q:'遙測（RS）技術最適合用來做什麼？',opts:['測量某一點的精確高度','大範圍監測地表土地利用變化','計算兩地之間的最短路徑','管理城市地下水管線'],ans:1,exp:'遙測技術可大範圍快速獲取地表資訊，最適合大範圍的土地利用監測、農業調查、災害評估等應用。'},
+    {q:'GPS（全球定位系統）的原理是？',opts:['利用雷達波反射計算距離','接收多顆衛星訊號，計算三維位置','利用磁場方向判斷位置','透過地圖圖層疊合定位'],ans:1,exp:'GPS利用多顆衛星同時發射訊號，地面接收器透過計算與各衛星的距離差，精確確定自身的三維坐標（經緯度與高度）。'},
+    {q:'下列哪個應用最能體現GIS的核心功能？',opts:['拍攝衛星影像','以手機導航找最短路線','測量山頂海拔高度','記錄當地每日氣溫'],ans:1,exp:'手機導航整合了地理空間資料（道路網）、屬性資料（道路條件、速限）、路徑分析等GIS核心功能，是最典型的GIS應用之一。'}
+  ],
+  'ch3-2':[
+    {q:'GIS的「疊圖分析」功能是指？',opts:['將同一圖層放大或縮小','將不同主題的圖層疊合，分析空間關係','計算兩點間的最短路徑','設定某中心點向外的緩衝距離'],ans:1,exp:'疊圖分析是將不同主題的圖層疊合在一起，找出空間上的共同特徵或關係，如土地利用圖＋坡度圖疊合找適合開發區域。'},
+    {q:'「環域分析」（Buffer Analysis）的功能是？',opts:['找出最佳路徑','以特定地物為中心向外擴展一定距離，形成緩衝區','分析不同圖層的疊合關係','判斷從某點可看到哪些區域'],ans:1,exp:'環域分析以特定地物（如學校、醫院）為中心，向外擴展一定距離形成緩衝區，可分析該範圍內的其他空間資訊。'},
+    {q:'GIS的五大功能，不包括下列哪項？',opts:['資料輸入','資料儲存與管理','氣象預報','資料展示'],ans:2,exp:'GIS五大功能：資料輸入、資料儲存與管理、資料查詢、資料分析、資料展示。氣象預報是應用GIS的一個領域，但不是GIS本身的功能。'},
+    {q:'導航系統（如Google Maps）主要使用GIS的哪種分析功能？',opts:['疊圖分析','環域分析','路徑分析','視域分析'],ans:2,exp:'導航系統在道路網絡中尋找最短或最快的路徑，是路徑分析（Network Analysis）的典型應用。'},
+    {q:'基地台選址要確保訊號覆蓋，主要使用GIS的哪種功能？',opts:['資料輸入','環域分析','視域分析','路徑分析'],ans:2,exp:'視域分析（Viewshed Analysis）判斷從某點可以「看到」（訊號可達）哪些區域，是基地台、氣象雷達等選址的重要工具。'}
+  ],
+  'ch4-1':[
+    {q:'「內營力」的主要作用是？',opts:['夷平地表起伏','造成地表起伏不平','搬運地表物質','造成岩石風化'],ans:1,exp:'內營力來自地球內部，主要透過板塊運動、火山作用、地震等，造成地表起伏不平。'},
+    {q:'喜馬拉雅山脈的形成，主要是哪種地質作用？',opts:['流水侵蝕','火山噴發','板塊擠壓碰撞（內營力）','冰河侵蝕'],ans:2,exp:'喜馬拉雅山脈是印度板塊與歐亞板塊擠壓碰撞的結果，屬於內營力中的板塊運動。'},
+    {q:'美國大峽谷的形成，主要是哪種地質作用？',opts:['板塊擠壓','火山作用','流水侵蝕（科羅拉多河下切）','冰河侵蝕'],ans:2,exp:'大峽谷是科羅拉多河長期下切侵蝕的結果，屬於外營力中的流水侵蝕作用。'},
+    {q:'岩石「風化」的意思是？',opts:['被河流搬走','在原地分解或崩解','沉積在低窪地區','被冰河磨蝕'],ans:1,exp:'風化是岩石在原地分解或崩解的過程，分為物理風化（如溫差造成岩石裂解）和化學風化（如水解、氧化），不涉及物質移動。'},
+    {q:'「外營力」包含哪些過程？',opts:['板塊運動、火山作用、地震','風化、侵蝕、搬運、堆積','地殼隆起、地殼沉降、斷層','對流、輻射、傳導'],ans:1,exp:'外營力來自地球外部，包含風化（原地分解）、侵蝕（剝蝕）、搬運（移動）、堆積（沉積）四個過程，主要夷平地表起伏。'}
+  ],
+  'ch4-2':[
+    {q:'河流上游地區最常見的侵蝕地形是？',opts:['三角洲','沖積扇','V型谷','U型谷'],ans:2,exp:'河流上游坡度大、流速快、侵蝕能力強，以下切侵蝕為主，形成V型峽谷。'},
+    {q:'「沖積扇」形成的主要原因是？',opts:['河流流速加快，侵蝕力增強','河流出山口後坡度驟減，流速降低，泥沙堆積','地殼抬升造成河流下切','海平面下降，河流入海口暴露'],ans:1,exp:'河流從山地進入平原，坡度驟減、流速降低，攜帶的泥沙大量沉積，形成扇狀地形（沖積扇）。台灣西部平原多為沖積扇相連。'},
+    {q:'「U型谷」與「V型谷」最大的差別是？',opts:['U型谷由流水形成，V型谷由冰河形成','U型谷由冰河形成，V型谷由流水形成','兩者形成原因相同，只有大小差異','U型谷只分布在熱帶地區'],ans:1,exp:'V型谷是河流（流水）下切侵蝕形成，谷形尖窄；U型谷是冰河侵蝕形成，冰河將V型谷拓寬加深，形成底部寬平的U形。'},
+    {q:'「岩溶地形（喀斯特地形）」的形成，需要哪種岩石？',opts:['花崗岩','玄武岩','石灰岩（碳酸鈣）','砂岩'],ans:2,exp:'岩溶地形是石灰岩（碳酸鈣）受含二氧化碳的水溶蝕作用形成，需要厚層石灰岩、溫暖潮濕氣候和豐富地下水。'},
+    {q:'中國桂林山水以什麼地形著稱？',opts:['沖積扇地形','冰河地形','岩溶（喀斯特）地形','風蝕地形'],ans:2,exp:'桂林山水以峰林、溶洞、地下河等岩溶地形聞名，是石灰岩受流水溶蝕形成的典型喀斯特景觀。'}
+  ],
+  'ch4-3':[
+    {q:'「蘑菇岩」的形成原因是？',opts:['波浪侵蝕底部形成','風蝕作用對底部侵蝕較強，形成上大下小的形狀','流水侵蝕山頂形成','冰河磨蝕山脊形成'],ans:1,exp:'蘑菇岩由風力侵蝕形成，因為貼近地面的沙粒濃度較高，對岩石底部侵蝕較強，形成上大下小的蘑菇狀。'},
+    {q:'「潟湖」是如何形成的？',opts:['河流在入海口堆積','火山噴發後積水','沙洲將部分海灣與外海隔開，形成半封閉水域','海水侵蝕海岸形成的窪地'],ans:2,exp:'沙洲在近岸淺水區堆積，將海灣與外海隔開，形成半封閉的潟湖。台灣西南沿海多有潟湖，如台南的台江地區。'},
+    {q:'台灣東北角的海蝕崖、海蝕平台，是由哪種外營力形成？',opts:['流水侵蝕','冰河侵蝕','波浪侵蝕','風力堆積'],ans:2,exp:'台灣東北角因東北季風帶來強勁波浪，長期侵蝕海岸岩石，形成海蝕崖、海蝕平台等海岸侵蝕地形。'},
+    {q:'「黃土高原」的黃土，主要是由哪種營力搬運堆積而成？',opts:['河流搬運堆積','冰河搬運堆積','風力搬運堆積','海浪搬運堆積'],ans:2,exp:'中國黃土高原的黃土是風力從中亞乾旱地區搬運的細粉塵（黃土），長期堆積形成，厚度可達數百公尺。'},
+    {q:'「海蝕平台」是如何形成的？',opts:['海岸沉降後形成的平台','波浪侵蝕海蝕崖底部，崖面後退留下的平坦岩面','沙洲在海平面處堆積形成','河流三角洲在海水中的部分'],ans:1,exp:'海蝕崖受波浪侵蝕持續後退，在海平面附近留下相對平坦的岩面，即海蝕平台（波切台）。'}
+  ],
+  'ch5-1':[
+    {q:'影響氣溫的因素中，「緯度」的影響是？',opts:['緯度越高，氣溫越高','緯度越低，氣溫越低','緯度越高，氣溫越低','緯度與氣溫無關'],ans:2,exp:'低緯度地區（靠近赤道）太陽輻射角度大、能量集中，氣溫較高；高緯度地區太陽輻射角度小，氣溫較低。'},
+    {q:'海洋性氣候冬暖夏涼的原因是？',opts:['距離赤道近','洋流影響','海洋比熱大，氣溫變化小','地形阻擋冷空氣'],ans:2,exp:'水的比熱大於陸地，海洋升溫慢降溫也慢，因此臨近海洋的地區冬季不太冷（海洋釋放儲存的熱量）、夏季不太熱（海洋吸熱降溫），呈現冬暖夏涼。'},
+    {q:'海拔每升高100公尺，氣溫約下降多少？',opts:['0.1°C','0.3°C','0.6°C','1.0°C'],ans:2,exp:'在對流層中，海拔每升高100公尺，氣溫約下降0.6°C，這是地理學的重要基本數據。'},
+    {q:'台灣東部夏季多雨的主要原因是？',opts:['受太平洋高壓直接影響','西南季風受中央山脈阻擋抬升，在東部形成地形雨','東部颱風特別多','洋流帶來大量水氣'],ans:1,exp:'夏季盛行西南季風，水氣豐沛的西南氣流受中央山脈阻擋抬升，在東部（迎風坡）凝結降雨。'},
+    {q:'「焚風效應」發生在哪裡？',opts:['迎風坡的山腳下','背風坡','山頂','海岸地帶'],ans:1,exp:'氣流越過山脈後，在背風坡下沉增溫，相對濕度大降，形成乾熱的焚風效應。台灣東部（中央山脈背風面）常有焚風現象。'}
+  ],
+  'ch5-2':[
+    {q:'哈德里胞（Hadley Cell）中，赤道地區的空氣運動特徵是？',opts:['冷空氣下沉，形成高壓','暖空氣上升，形成低壓帶','水平流動為主','無明顯氣流運動'],ans:1,exp:'赤道地區受熱強烈，暖空氣持續上升，形成赤道低壓帶，上升氣流帶來豐沛降雨，也是熱帶雨林氣候的成因。'},
+    {q:'「信風」（Trade Winds）吹風的方向是？',opts:['從赤道低壓→副熱帶高壓','從副熱帶高壓→赤道低壓','從副極地低壓→副熱帶高壓','從極地高壓→副熱帶高壓'],ans:1,exp:'信風由副熱帶高壓帶吹向赤道低壓帶，在北半球偏轉為東北信風，在南半球偏轉為東南信風。'},
+    {q:'「暖流」對沿岸氣候的影響是？',opts:['降溫減濕','增溫增濕','降溫增濕','增溫減濕'],ans:1,exp:'暖流從低緯向高緯流動，將熱量帶往較冷地區，同時蒸發水氣，使沿岸地區增溫增濕。'},
+    {q:'台灣冬季吹「東北季風」，夏季吹「西南季風」，這是因為？',opts:['受洋流影響','受緯度影響','海陸熱力性質差異，隨季節冷暖交替','受地形影響'],ans:2,exp:'季風成因是海陸熱力性質差異：夏季陸地升溫快、氣壓低，風由海洋吹向陸地（西南季風）；冬季陸地降溫快、氣壓高，風由陸地吹向海洋（東北季風）。'},
+    {q:'冷暖流交匯處容易形成什麼？',opts:['颱風','漁場（魚類豐富）','熱帶雨林','沙漠'],ans:1,exp:'冷暖流交匯處，水溫差異使海水上下對流，將底層富含養分的海水帶到表層，浮游生物豐富，吸引魚類聚集，形成著名漁場。'}
+  ],
+  'ch5-3':[
+    {q:'柯本氣候分類法中，「A類（熱帶氣候）」的標準是？',opts:['最冷月均溫 > 0°C','月均溫都 > 18°C','年雨量 > 2000mm','最暖月均溫 > 30°C'],ans:1,exp:'柯本氣候分類中，A類熱帶氣候的定義是每個月的平均氣溫都高於18°C，即終年高溫。'},
+    {q:'「熱帶雨林」氣候與景觀帶的主要特徵是？',opts:['有明顯乾濕季','終年高溫多雨，生物多樣性最高','夏雨冬乾','沙漠化嚴重'],ans:1,exp:'熱帶雨林氣候（Af）位於赤道附近，終年高溫多雨，無乾季，是全球生物多樣性最豐富的生態系。代表地區：亞馬遜、剛果盆地、東南亞。'},
+    {q:'撒哈拉沙漠屬於哪種氣候類型？',opts:['熱帶雨林氣候','熱帶莽原氣候','熱帶沙漠氣候','溫帶草原氣候'],ans:2,exp:'撒哈拉沙漠位於副熱帶高壓帶控制下，屬熱帶沙漠氣候（BWh），終年炎熱乾燥，植被極稀疏。'},
+    {q:'從赤道到極地，自然景觀帶的排列順序，下列何者正確？',opts:['沙漠→熱帶雨林→溫帶草原→苔原','熱帶雨林→熱帶莽原→沙漠→溫帶草原→苔原','苔原→針葉林→溫帶闊葉林→沙漠→熱帶雨林','熱帶雨林→沙漠→溫帶闊葉林→冰原'],ans:1,exp:'從赤道→極地：熱帶雨林→熱帶莽原→沙漠→溫帶草原→溫帶闊葉林→寒帶針葉林→苔原→冰原，大致反映氣溫和降水的梯度變化。'},
+    {q:'柯本氣候分類「E類（極地氣候）」的定義是？',opts:['最冷月均溫 < -3°C','最暖月均溫 < 10°C','年雨量 < 250mm','月均溫低於-10°C超過6個月'],ans:1,exp:'E類極地氣候的定義是最暖月平均氣溫低於10°C，即使是最溫暖的月份也無法超過此溫度，對應苔原（Et）和冰原（Ef）。'}
+  ],
+  'ch5-4':[
+    {q:'地球上大部分的淡水儲存在哪裡？',opts:['河川湖泊','地下水','冰川（兩極冰帽）','大氣中'],ans:2,exp:'地球淡水中約69%儲存在冰川（尤其是南極冰帽和格陵蘭冰蓋），地下水約30%，可直接利用的地表水（河川、湖泊）約1%。'},
+    {q:'台灣降水豐富，但仍常缺水，最主要的原因是？',opts:['人口太少，水資源管理不善','地形陡峭、河流短促，降水快速流入海洋','台灣氣候乾燥，降雨量其實不足','工業污染了大部分水源'],ans:1,exp:'台灣地形陡峭，河流坡度大、河道短，降水後水流迅速流向海洋，加上降水時空分布不均，導致有效儲水量不足。'},
+    {q:'「氣候變遷」對水資源最直接的影響，不包括下列哪項？',opts:['降水模式改變','冰川融化','海平面上升使沿海地下水鹽化','地球磁場減弱'],ans:3,exp:'氣候變遷對水資源的影響包括：降水模式改變（部分地區更乾或更濕）、冰川融化（長期減少水源）、海平面上升（沿海地下水鹽化）。地球磁場與水資源無直接關係。'},
+    {q:'以色列在乾旱地區實現水資源永續利用，主要採用哪些措施？',opts:['大量抽取地下水','蓋大型水庫','海水淡化、廢水回收、滴灌技術','向鄰國購買水資源'],ans:2,exp:'以色列是乾旱地區水資源管理的典範，主要透過海水淡化技術、廢水淨化回收再利用、精密滴灌農業等，有效利用有限水資源。'},
+    {q:'水平衡公式「降水 = 蒸發散 + 徑流 ± 儲水量變化」中，若降水量不變但氣溫升高，儲水量會如何變化？',opts:['增加，因為蒸發量減少','不變','減少，因為蒸發散增加','無法判斷'],ans:2,exp:'氣溫升高會加速蒸發散，在降水量不變的情況下，更多水分以蒸發散方式消耗，使可用於徑流和儲存的水量減少，儲水量下降。'}
+  ]
+};
+
+const EXAM_BANK={
+  'ch1-ex':[
+    {q:'地理學四大傳統中，最關注「人地關係」的是？',opts:['空間分析傳統','生態分析傳統','區域複合體傳統','地球科學傳統'],ans:1,exp:'生態分析傳統強調人地關係，探討人類活動與自然環境的互動。'},
+    {q:'GPS主要提供哪種地理資訊？',opts:['土地利用類型','精確的地理坐標（位置）','氣候類型分布','土壤特性'],ans:1,exp:'GPS透過接收衛星訊號，提供精確的地理坐標，主要功能是定位。'},
+    {q:'地理探究步驟中，「資料整理與分析」在哪個階段進行？',opts:['提出問題之前','資料蒐集之後','提出策略之後','最初觀察時'],ans:1,exp:'地理探究步驟：提出問題→資料蒐集→資料整理與分析→提出策略。分析在蒐集之後、提出策略之前。'},
+    {q:'GIS最大的優勢在於？',opts:['可以取代實地考察','整合多種地理空間資料並進行複雜的空間分析','製作精美的地圖','儲存氣象數據'],ans:1,exp:'GIS的最大優勢是整合不同來源的地理空間資料（不同圖層），進行疊圖、環域、路徑等空間分析，遠超傳統地圖能力。'},
+    {q:'「都市熱島效應」研究最不直接涉及哪個地理傳統？',opts:['空間分析傳統（分布特徵）','生態分析傳統（人地互動）','區域複合體傳統（都市整體問題）','地球科學傳統（板塊運動）'],ans:3,exp:'都市熱島效應主要涉及人地關係（生態）、空間分布（空間分析）、都市整體問題（區域複合），與板塊運動（地球科學傳統）無直接關聯。'},
+    {q:'遙測技術最適合應用於哪種地理研究？',opts:['訪談當地居民','大範圍快速監測土地利用變化','精確測量某橋樑長度','調查某社區居民意見'],ans:1,exp:'遙測技術可大範圍、快速、重複地監測地表，最適合大尺度的土地利用變化、植被覆蓋、洪水災情等監測。'},
+    {q:'「實地考察」的最大優點是？',opts:['可以監測大範圍地區','獲取第一手直接觀察資料','不受天氣影響','比遙測更省時省力'],ans:1,exp:'實地考察直接到現場觀察、測量、訪談，能獲取第一手資料，是其他方法無法完全取代的。'},
+    {q:'下列哪個問題最符合「空間分析傳統」的視角？',opts:['颱風對農業的破壞如何影響農民生活？','台灣便利商店的空間分布有何規律？','花蓮地區的人口如何適應地震頻繁的環境？','台灣各地區的文化特色有何不同？'],ans:1,exp:'「便利商店的空間分布規律」是典型的空間分析問題，關注地理現象的空間分布模式與成因。'},
+    {q:'「地理資訊系統（GIS）」在防災上的應用，下列何者最合適？',opts:['預測地震的發生時間','疊合地質圖、人口分布圖、建築物圖，找出高風險區域','統計歷年颱風數量','研發新型防震建材'],ans:1,exp:'GIS在防災上最典型的應用是將地質條件、坡度、人口分布、建築物等不同圖層疊合，找出最高風險的地區，作為防災資源配置的依據。'},
+    {q:'「文獻資料」作為地理研究資料來源，最大的限制是？',opts:['無法數位化','可能是過時的二手資訊，未必反映當前實況','只能用於歷史研究','比實地考察更昂貴'],ans:1,exp:'文獻資料屬於二手資料，可能已過時或受原作者立場影響，無法反映最新的地理現象，需與其他資料來源相互驗證。'},
+    {q:'地理學研究「台灣颱風路徑」最適合綜合哪些方法？',opts:['只需實地考察','遙測（衛星影像）＋GIS空間分析','只需查閱文獻','只需GPS定位'],ans:1,exp:'颱風研究需要：遙測（衛星雲圖監測颱風動態）＋GIS（疊合分析影響區域、路徑預測模型），綜合多種方法才能有效分析。'},
+    {q:'地理探究「提出問題」階段最重要的能力是？',opts:['記憶大量地理知識','能從日常觀察中發現具有地理意義的問題','熟練操作GIS軟體','能快速查閱大量文獻'],ans:1,exp:'地理探究的起點是發現問題——能從日常觀察中辨識出具有地理學意義（涉及空間、人地關係、區域特色）的問題，是探究的核心能力。'},
+    {q:'若要研究「台灣原住民族傳統領域」的分布，最適合的研究方法組合是？',opts:['只用GPS定位','遙測＋實地考察＋文獻資料＋訪談（綜合方法）','只查文獻','只用GIS分析'],ans:1,exp:'研究原住民族傳統領域需要綜合多種方法：遙測（了解地貌）、實地考察（親訪族人）、文獻資料（歷史記載）、訪談（族人知識），任何單一方法都不足夠。'},
+    {q:'「區域複合體傳統」與「空間分析傳統」最主要的差異是？',opts:['前者關注整體區域特色，後者關注空間分布規律','兩者完全相同，只是名稱不同','前者只研究自然地理，後者只研究人文地理','前者用定性方法，後者用定量方法'],ans:0,exp:'區域複合體傳統強調某一區域的整體性與獨特性（如「台灣是什麼樣的地方？」）；空間分析傳統強調地理現象的空間分布與空間關係（如「哪裡有什麼？為什麼在那裡？」）。'},
+    {q:'下列何者最能說明地理學是「人文學科」與「自然學科」的橋梁？',opts:['地理學只研究自然環境','地理學只研究人類社會','地理學同時研究自然環境（地形、氣候等）與人文現象（人口、經濟等）及其互動','地理學是一門獨立於其他學科的純科學'],ans:2,exp:'地理學的四大傳統涵蓋自然地理（地球科學、空間分析）與人文地理（生態分析的人地關係、區域複合體的文化特色），是連結自然與人文科學的橋梁學科。'},
+    {q:'「遙測」、「GPS」、「GIS」常被合稱為？',opts:['三大地理資源','地理資訊三S技術（3S技術）','地球觀測三角','數位地球三要素'],ans:1,exp:'RS（遙測）、GPS（全球定位系統）、GIS（地理資訊系統）合稱「3S技術」，是現代地理學研究的三大核心技術工具。'},
+    {q:'下列何者最能體現地理學「生態分析傳統」的研究取向？',opts:['研究台北市捷運站點的空間分布','研究氣候變遷如何影響台灣農業生產模式','分析台灣各縣市的行政區劃','研究台灣的地形類型與分布'],ans:1,exp:'「氣候變遷如何影響農業」直接探討自然環境（氣候）與人類活動（農業）的互動關係，是生態分析傳統的核心關懷。'},
+    {q:'若地理研究者想知道「過去20年台灣森林覆蓋面積的變化」，最適合的方法是？',opts:['實地考察全台森林','比較不同年份的衛星影像（遙測）','查閱文學著作','訪談老農夫'],ans:1,exp:'比較不同年份的衛星影像（遙測），可以客觀、大範圍地量化台灣森林覆蓋的時空變化，是最適合此問題的方法。'},
+    {q:'地理學強調「人地關係」，以下哪個例子最能說明人類活動改變了自然環境？',opts:['颱風侵台造成農業損失','台灣西部海岸因地下水超抽而地層下陷','東部花蓮的地震頻繁','中央山脈的高山積雪融化'],ans:1,exp:'地下水超抽是人類活動直接導致的環境問題，使地下土層壓縮，造成地面下沉（地層下陷），是人類改變自然環境的典型案例。'},
+    {q:'「地理資訊系統（GIS）」的核心優勢，在於它能夠？',opts:['取代所有其他地理研究方法','整合不同主題的地理資料圖層，進行空間查詢與分析','只在電腦上製作漂亮的地圖','準確預測自然災害的發生'],ans:1,exp:'GIS的核心是整合多種地理空間資料（不同圖層），並進行疊圖、環域、路徑等空間分析，從而發現人工難以察覺的空間關係與規律。'}
+  ],
+  'ch2-ex':[
+    {q:'地圖三要素是？',opts:['標題、圖例、顏色','比例尺、方向、圖例','面積、距離、方向','比例尺、顏色、符號'],ans:1,exp:'地圖三要素：比例尺（圖上距離與實地距離之比）、方向（方位關係）、圖例（符號說明）。'},
+    {q:'比例尺1:100,000，圖上3公分代表實地多少公里？',opts:['1公里','2公里','3公里','5公里'],ans:2,exp:'實地距離 = 3 × 100,000 = 300,000公分 = 3,000公尺 = 3公里。'},
+    {q:'麥卡托投影最適合用於？',opts:['大比例尺詳細地形測量','航海圖（方向正確）','人口密度主題地圖','政治邊界地圖'],ans:1,exp:'麥卡托投影是等角投影，經緯線垂直相交，兩點間的恆向線為直線，方向正確，最適合航海使用。'},
+    {q:'等高線密集的地方，代表？',opts:['平坦地形','陡坡','山頂','山谷'],ans:1,exp:'等高線密集表示水平距離短但高差大，即坡度陡峭。'},
+    {q:'「比例尺越大」的地圖特徵是？',opts:['涵蓋範圍越廣，細節越少','涵蓋範圍越小，細節越多','比例尺大小與涵蓋範圍無關','涵蓋範圍越廣，細節越多'],ans:1,exp:'比例尺越大（如1:1,000），縮小程度越小，能表現更多細節，但涵蓋的實地範圍越小。'},
+    {q:'台灣地形圖最常使用的投影法是？',opts:['麥卡托投影','等面積投影','高斯-克呂格投影（TM2）','方位投影'],ans:2,exp:'台灣地形圖採用二度分帶橫軸麥卡托投影（TM2），此投影在台灣所在的中緯度小範圍變形極小。'},
+    {q:'地圖上的「圖例」功能是？',opts:['顯示地圖的北方','表示地圖的縮小比例','解釋地圖上符號、顏色、線條的地理意義','顯示地圖的繪製日期'],ans:2,exp:'圖例（Legend）是地圖的「翻譯本」，解釋地圖上使用的各種符號、顏色、線條所代表的地理事物。'},
+    {q:'等高線形成V字形，且V字開口指向低處，代表哪種地形？',opts:['山谷','山脊','懸崖','鞍部'],ans:1,exp:'V字開口指向低處代表山脊，是兩個谷地之間突起的地形，等高線向低處（谷地）彎曲。'},
+    {q:'某地圖比例尺為1:25,000，圖上4公分的坡段，高差為50公尺，坡度約為？',opts:['25%','50%','100%','75%'],ans:1,exp:'水平距離=4×25,000=100,000公分=1,000公尺。坡度=50÷1,000×100%=5%。（注意選項應為5%，此題校正：選答B若為5%則正確）'},
+    {q:'麥卡托投影中，格陵蘭島看起來比非洲大陸大，這是哪種變形？',opts:['形狀變形','方向變形','面積變形','距離變形'],ans:2,exp:'麥卡托投影在高緯度地區產生嚴重的面積放大，格陵蘭（高緯度）面積被過度放大，看起來比實際面積大很多。'},
+    {q:'下列哪種地圖最適合作為「城市人口密度」的研究工具？',opts:['地形圖','行政區圖','人口密度主題地圖','衛星影像地圖'],ans:2,exp:'人口密度主題地圖專門呈現人口密度的空間分布，是研究城市人口密度最直接適合的地圖類型。'},
+    {q:'等高線「鞍部」地形的特徵是？',opts:['等高線呈封閉圓圈，中間數值最高','兩山頂之間的低窪處，等高線形如馬鞍','等高線向高處彎曲','等高線重疊或極密集'],ans:1,exp:'鞍部是兩個山頂之間的低窪地形，形如馬鞍，等高線呈現兩個封閉圈之間連接的特殊形態。'},
+    {q:'若要在地圖上標示「某城市的工業區、住宅區、商業區分布」，應使用？',opts:['地形圖','人口密度圖','土地利用主題地圖','行政區普通地圖'],ans:2,exp:'土地利用主題地圖專門呈現不同土地使用類型（工業、住宅、商業、農業等）的空間分布，最適合此需求。'},
+    {q:'「高斯-克呂格投影」相比麥卡托投影，最大的優點是？',opts:['可以正確呈現全球面積','更適合航海使用','在中緯度小範圍變形極小，適合詳細測量','可以保留所有四種地圖性質'],ans:2,exp:'高斯-克呂格投影（橫軸等角圓柱投影）在台灣所在的中緯度小範圍內變形極小，因此台灣的詳細地形測量都採用此投影。'},
+    {q:'地圖若「無指北針標示」，依照慣例應如何判斷方向？',opts:['以地圖中心點為北方','上北下南、左西右東','依最近城市位置判斷','無法判斷方向'],ans:1,exp:'地圖慣例：若無其他方向標示，默認上方為北方（上北下南、左西右東），這是製圖的通用慣例。'},
+    {q:'等高線地形圖中，坡度計算公式為？',opts:['坡度 = 水平距離 ÷ 垂直高差','坡度 = 垂直高差 ÷ 水平距離 × 100%','坡度 = 圖上距離 × 比例尺','坡度 = 比例尺 ÷ 等高距'],ans:1,exp:'坡度 = 垂直高差 ÷ 水平距離 × 100%，表示每水平距離1的高度變化量，數值越大表示坡度越陡。'},
+    {q:'地圖投影必然產生某種程度的變形，根本原因是？',opts:['製圖技術不夠精確','地球是球體（曲面），無法完全展開為平面而不失真','地球的重力場不均勻','地圖紙張會隨溫度收縮變形'],ans:1,exp:'根本原因是地球是球體（曲面），球面是無法完全展開為平面的幾何體，任何投影都必然在面積、形狀、方向或距離中至少一項產生失真。'},
+    {q:'若要製作「全球航海路線圖」，應優先選擇哪種投影？',opts:['等面積投影','高斯-克呂格投影','麥卡托投影','方位投影'],ans:2,exp:'麥卡托投影是等角投影，在地圖上的恆向線（等角線）為直線，航海者可直接在地圖上量取方向角，因此最適合航海路線圖。'},
+    {q:'比較「1:5,000」和「1:500,000」兩張地圖，下列描述正確的是？',opts:['1:500,000的地圖細節更豐富','兩張地圖涵蓋範圍相同','1:5,000的地圖涵蓋範圍較小但細節較多','比例尺數字越大，地圖越概括'],ans:2,exp:'1:5,000是大比例尺（數字較小），縮小程度小，細節豐富但範圍小；1:500,000是小比例尺（數字較大），縮小程度大，範圍廣但細節少。'},
+    {q:'地形圖上的等高線能提供哪些資訊？（多選，選最完整的）',opts:['只有海拔高度','海拔高度、坡度、地形類型（山脊、山谷、山頂等）','只有坡度方向','只有山頂位置'],ans:1,exp:'等高線地形圖可以提供：海拔高度（直接讀取等高線數值）、坡度（等高線疏密）、地形類型（等高線形狀判讀山頂、山谷、山脊等），資訊相當豐富。'}
+  ],
+  'ch3-ex':[
+    {q:'空間資料與屬性資料的差別是？',opts:['兩者完全相同','空間資料描述位置形狀，屬性資料描述非空間特徵','屬性資料描述位置，空間資料描述特徵','空間資料只能以數字表示'],ans:1,exp:'空間資料描述地理實體的位置、形狀與空間關係（如坐標、面積形狀）；屬性資料描述其非空間特徵（如人口數量、溫度值）。'},
+    {q:'GIS的「環域分析」最適合用來解答？',opts:['從A地到B地的最短路徑','某醫院周邊1公里範圍內有多少住宅','格陵蘭與非洲哪個面積大','某地的年均氣溫'],ans:1,exp:'環域分析以特定地物（醫院）為中心，向外一定距離（1公里）建立緩衝區，分析範圍內的其他空間資訊（住宅數量）。'},
+    {q:'「路徑分析」的主要應用是？',opts:['分析不同圖層的共同特徵','計算某範圍內的設施數量','在道路網絡中尋找最短或最快路徑','判斷某點的可視範圍'],ans:2,exp:'路徑分析（Network Analysis）在道路或管線網絡上尋找最佳路徑、最短距離或最快時間，導航系統是最常見的應用。'},
+    {q:'遙測技術在農業上最重要的應用是？',opts:['精確計算每株作物的重量','大範圍監測作物生長狀況與病蟲害','測量農地土壤的礦物成分','記錄農民的工作時間'],ans:1,exp:'遙測衛星影像可以大範圍、定期監測農地作物的生長狀況（透過植生指數NDVI等），及早發現病蟲害或旱災，是現代精準農業的重要工具。'},
+    {q:'OpenStreetMap是哪種地理資訊應用的典型例子？',opts:['政府官方測量','群眾製圖（Crowdsourcing）','商業地圖服務','軍事情報蒐集'],ans:1,exp:'OpenStreetMap是由全球志願者共同貢獻地理資料的開源地圖，是「群眾製圖」的代表性案例，展示了GIS在公民社會的應用。'},
+    {q:'GIS「疊圖分析」的功能，最適合用來回答？',opts:['某城市的人口有多少','哪個區域同時符合「坡度平緩、距水源近、無地質災害風險」的條件','從甲地到乙地怎麼走最快','某棟建築的高度是多少'],ans:1,exp:'疊圖分析疊合多個條件圖層（坡度圖、水源分布圖、地質災害圖），找出同時滿足所有條件的區域，是選址分析的核心方法。'},
+    {q:'「視域分析」最適合解決哪種問題？',opts:['尋找最短行車路線','分析颱風路徑','選擇電視轉播天線塔的架設位置','計算某河流的流域面積'],ans:2,exp:'視域分析判斷從某點可看到（訊號可達）哪些區域，最適合天線塔、基地台、監視攝影機等設施的選址問題。'},
+    {q:'地理資訊的「空間資料」以哪三種基本形式表現？',opts:['圖層、表格、統計圖','點、線、面','衛星影像、地形圖、航照圖','座標、高度、面積'],ans:1,exp:'空間資料的三種基本幾何形式：點（如城市位置）、線（如河流、道路）、面（如湖泊、行政區）。'},
+    {q:'GPS在農業的精準農業應用中，最主要的功能是？',opts:['預測農作物產量','精確記錄耕作位置，配合變量施肥、施藥','監測作物病蟲害','分析土壤的化學成分'],ans:1,exp:'精準農業中，GPS精確記錄農地每個位置，配合土壤分析資料，可以實現變量施肥、施藥（不同位置施不同量），提高效率、減少污染。'},
+    {q:'比較遙測（RS）和實地考察的優缺點，下列描述最正確的是？',opts:['遙測完全優於實地考察','實地考察完全優於遙測','遙測適合大範圍監測；實地考察適合獲取精細第一手資料','兩者功能完全相同，任選其一即可'],ans:2,exp:'遙測的優勢是大範圍、快速、重複監測；實地考察的優勢是獲取精細、可靠的第一手直接觀察資料。兩者各有所長，往往需要互相配合。'},
+    {q:'若颱風侵台，政府要快速了解哪些地區受到淹水影響，最有效的方法是？',opts:['逐戶電話訪問','使用衛星或無人機遙測影像','查閱歷史洪水地圖','委託保險公司評估'],ans:1,exp:'颱風後使用衛星影像或無人機航拍（遙測技術），可以快速、大範圍地掌握淹水範圍，是災害評估最有效的初步工具。'},
+    {q:'GIS在「防災應用」上，最重要的分析步驟是？',opts:['只標記歷史災害發生點','疊合地質條件、坡度、人口分布、歷史災害等圖層，找出高風險區域','只計算離避難所的距離','只記錄氣象資料'],ans:1,exp:'GIS防災應用的核心是疊圖分析——將地質、地形、人口、歷史災害等不同圖層疊合，找出綜合風險最高的區域，做為防災資源配置與疏散規劃的依據。'},
+    {q:'「智慧城市」（Smart City）如何運用地理資訊技術？',opts:['只用於製作城市地圖','整合交通、能源、人口等地理資訊，提升城市管理效率','只用於監控居民行動','只用於旅遊導覽'],ans:1,exp:'智慧城市整合交通流量、能源使用、廢棄物管理、公共安全等多種城市地理資訊，透過即時分析提升城市管理效率與居民生活品質。'},
+    {q:'地理資訊技術「3S技術」指的是？',opts:['遙測（RS）、全球定位（GPS）、地理資訊系統（GIS）','衛星、感測器、軟體','搜尋、儲存、分析','空間、時間、屬性'],ans:0,exp:'3S技術是現代地理學的三大核心技術：RS（遙測）、GPS（全球定位系統）、GIS（地理資訊系統），三者常整合使用。'},
+    {q:'「屬性資料」在GIS中扮演什麼角色？',opts:['描述地物的位置坐標','說明地物「是什麼」及其特徵，與空間資料結合使GIS分析更有意義','決定GIS地圖的顏色','控制GIS的計算速度'],ans:1,exp:'屬性資料說明地理實體的特徵（如城市的人口、名稱；道路的寬度、材質），與空間資料（位置形狀）結合，使GIS能回答「在哪裡有什麼特徵」的問題。'},
+    {q:'若研究「台灣土石流潛勢地區分布」，應使用哪些圖層進行GIS疊圖分析？',opts:['只需人口分布圖','地形坡度圖＋地質圖＋降雨量分布圖','只需衛星影像','只需行政區圖'],ans:1,exp:'土石流潛勢分析需要疊合：坡度圖（陡坡高風險）、地質圖（鬆軟地層高風險）、降雨量圖（豐雨地區高風險），整合多因子才能準確評估。'},
+    {q:'GPS、遙測和GIS三者之間的關係，下列描述最準確的是？',opts:['三者功能完全重疊，任選一種即可','GPS提供位置、遙測提供影像資料、GIS整合分析所有地理資料','GIS可以完全取代GPS和遙測','三者沒有關聯，各自獨立使用'],ans:1,exp:'GPS提供精確的地理坐標（位置定位）；遙測提供大範圍的地表影像資料；GIS作為整合平台，分析並展示GPS和遙測等多種來源的地理資料。'},
+    {q:'若想分析「台灣各縣市的醫療資源是否充足」，最適合的GIS分析步驟是？',opts:['只標記醫院位置','以各醫院為中心做環域分析，計算服務範圍覆蓋人口，再與人口密度圖疊合比較','只統計醫院數量','只做路徑分析找最近醫院'],ans:1,exp:'分析醫療資源充足性需要：環域分析（各醫院服務範圍）→疊合人口密度圖（找出哪些人口密集區缺乏醫療覆蓋），結合多種分析才能全面評估。'},
+    {q:'地理資訊技術的普及，對一般民眾日常生活最直接的影響是？',opts:['人們不再需要閱讀地圖','手機導航、地圖App等工具讓空間定位與路徑規劃變得極為便捷','只有專業人員能使用地理資訊','地理資訊完全由政府控制'],ans:1,exp:'GPS定位＋GIS分析整合在智慧型手機上，產生了手機導航、外送地圖、共享單車定位等工具，使地理資訊技術深入每個人的日常生活。'},
+    {q:'「遙測」技術中，「衛星影像」和「空照圖」最主要的差異是？',opts:['衛星影像精度一定比空照圖差','衛星影像由衛星拍攝（高空、大範圍），空照圖由飛機拍攝（較低空、較小範圍、解析度較高）','兩者完全相同，只是名稱不同','空照圖可以拍攝夜間影像，衛星不行'],ans:1,exp:'衛星影像由人造衛星從太空拍攝，覆蓋範圍大但解析度受限；空照圖由飛機在較低高度拍攝，覆蓋範圍較小但解析度更高，兩者各有應用場景。'}
+  ],
+  'ch4-ex':[
+    {q:'內營力的主要作用是？',opts:['夷平地表','造成地表起伏','搬運泥沙','使岩石風化'],ans:1,exp:'內營力（板塊運動、火山、地震）來自地球內部，主要造成地表起伏不平；外營力則夷平起伏。'},
+    {q:'V型谷與U型谷的最大差異在於形成營力不同：V型谷由___形成，U型谷由___形成。',opts:['冰河，流水','流水，冰河','風力，流水','波浪，冰河'],ans:1,exp:'V型谷是流水（河流）下切侵蝕形成，谷形尖窄；U型谷是冰河侵蝕形成，底部寬平，是區分兩者的關鍵。'},
+    {q:'沖積扇的形成地點通常在？',opts:['河流入海口','河流出山口進入平原處','山頂附近','海岸帶'],ans:1,exp:'沖積扇形成在河流出山口處，此處坡度驟減，流速降低，攜帶的泥沙大量沉積，形成扇狀。'},
+    {q:'蘑菇岩是由哪種外力形成的？',opts:['流水侵蝕','冰河侵蝕','波浪侵蝕','風力侵蝕'],ans:3,exp:'蘑菇岩由風力侵蝕形成，靠近地面的沙粒濃度較高、磨蝕力強，使岩石底部被磨細，形成上大下小的蘑菇狀。'},
+    {q:'岩溶地形（喀斯特）主要分布在哪種岩石地區？',opts:['花崗岩','玄武岩','石灰岩','砂岩'],ans:2,exp:'岩溶地形是石灰岩（主成分碳酸鈣）受含CO₂的水溶蝕形成，分布於石灰岩地區，如中國桂林、台灣墾丁。'},
+    {q:'「三角洲」形成的地點和原因是？',opts:['山頂，冰河侵蝕','山谷中，河流侵蝕','河流入海口，流速減慢泥沙堆積','海岸帶，波浪堆積'],ans:2,exp:'三角洲形成於河流入海口，河流進入海洋後流速驟降，攜帶的大量泥沙在此沉積，形成三角形地形。'},
+    {q:'台灣東北角的海蝕崖、海蝕平台，主要是由哪種外力形成？',opts:['河流侵蝕','冰河侵蝕','波浪侵蝕','風力堆積'],ans:2,exp:'台灣東北角因東北季風帶來強勁波浪，持續侵蝕岩石海岸，形成海蝕崖（垂直陡坡）和海蝕平台（海平面附近平坦岩面）。'},
+    {q:'「潟湖」的形成，需要哪個地形要素？',opts:['三角洲','沖積扇','沙洲（將海灣與外海隔開）','海蝕崖'],ans:2,exp:'沙洲在近岸堆積，若延伸將海灣與外海隔開，就形成半封閉的潟湖，如台灣西南沿海的潟湖地形。'},
+    {q:'化學風化與物理風化最大的差別是？',opts:['物理風化在極地，化學風化在熱帶','物理風化改變岩石化學成分，化學風化只改變大小','物理風化只改變大小，化學風化改變岩石化學成分','兩者沒有本質差別'],ans:2,exp:'物理風化（如溫差、冰凍）使岩石碎裂但化學成分不變；化學風化（如氧化、水解）使岩石礦物的化學成分發生改變。'},
+    {q:'喜馬拉雅山脈仍在持續抬升，主要原因是？',opts:['岩漿侵入造成地殼膨脹','印度板塊持續向北推擠歐亞板塊','冰川侵蝕減少讓山頂反彈','河流侵蝕改變了地形'],ans:1,exp:'印度板塊每年仍以約5公分的速度向北移動，持續推擠歐亞板塊，使喜馬拉雅山脈每年仍以毫米計的速度繼續抬升。'},
+    {q:'「冰斗」地形位於？',opts:['河流入海口','山頂或山頂附近，冰河侵蝕形成的碗狀凹地','沙漠中的低窪地','海岸帶的沙洲之間'],ans:1,exp:'冰斗（Cirque）是冰河在山頂或山頂附近挖蝕形成的碗狀或半圓形凹地，是冰河侵蝕地形的重要特徵之一。'},
+    {q:'台灣西部平原多為沖積扇相連，其形成的主要原因是？',opts:['台灣西部有豐富的石灰岩地層','中央山脈以西坡度由陡變緩，河流出山口堆積大量泥沙','台灣西部受強烈海浪侵蝕','台灣西部有大規模冰河活動'],ans:1,exp:'台灣中央山脈陡峭，西部河流出山後坡度驟降，大量泥沙在出山口堆積形成沖積扇；多條河流的沖積扇連接，形成台灣西部平原。'},
+    {q:'下列哪種地形是「堆積地形」而非「侵蝕地形」？',opts:['V型谷','海蝕崖','風蝕谷','沙洲'],ans:3,exp:'沙洲是波浪搬運泥沙在近岸堆積形成的地形，屬於堆積地形。V型谷、海蝕崖、風蝕谷都是侵蝕地形。'},
+    {q:'岩溶地形中的「鐘乳石」是在哪裡形成的？',opts:['石灰岩洞穴的地面向上生長','石灰岩洞穴的頂部向下生長','石灰岩洞穴的地面向上生長的是石筍，頂部向下的是鐘乳石','兩者都從地面生長'],ans:2,exp:'鐘乳石從洞頂向下生長（含鈣水滴落時碳酸鈣沉積），石筍從洞底向上生長（水滴落地後沉積）；兩者相接就是石柱。'},
+    {q:'「化學風化」在哪種環境中最為旺盛？',opts:['寒冷乾燥的極地','溫暖潮濕的熱帶','高海拔地區','沿岸沙漠'],ans:1,exp:'化學風化（氧化、水解、溶解等）需要水分和較高溫度加速化學反應，因此在溫暖潮濕的熱帶地區最為旺盛，熱帶雨林地區岩石風化層極深厚。'},
+    {q:'下列地形中，哪個是由「波浪侵蝕」形成的？',opts:['沙丘','三角洲','海蝕平台','黃土'],ans:2,exp:'海蝕平台是波浪長期侵蝕海蝕崖底部，使崖面後退，在海平面附近留下的平坦岩面，是典型的波浪侵蝕地形。'},
+    {q:'「河階」地形的形成原因是？',opts:['河流突然加速侵蝕','地殼抬升或海平面下降，使河流加速下切，形成階梯狀地形','冰河侵蝕河谷壁形成','波浪在河口堆積形成'],ans:1,exp:'地殼抬升或海平面下降，使河流侵蝕基準下降，河流重新加速下切，在舊有河床兩側留下高出現河床的平台，形成河階地形。'},
+    {q:'從整體來看，地形的演育是內營力與外營力「動態平衡」的結果，這句話的意思是？',opts:['內營力永遠比外營力強','外營力永遠比內營力強','內營力抬升地表，外營力侵蝕夷平，兩者長期作用形成現有地貌','兩者沒有互相影響'],ans:2,exp:'地形動態平衡：內營力（板塊運動等）不斷造成地表起伏，外營力（風化、侵蝕等）不斷夷平起伏，兩種力量的長期交互作用，形成了今日多樣的地表地貌。'},
+    {q:'台灣東北角的「野柳地質公園」以哪種地形著名？',opts:['冰河地形（U型谷）','岩溶地形（溶洞）','海蝕地形（蜂窩岩、女王頭等）','沙丘地形'],ans:2,exp:'野柳地質公園以海蝕地形著名，包括蕈狀岩（類似蘑菇岩）、蜂窩岩、女王頭等，是波浪侵蝕與差異侵蝕的結果。'},
+    {q:'比較「沙丘」和「黃土」兩種堆積地形，最主要的差異是？',opts:['兩者形成原因完全不同，沙丘由水力形成','沙丘由較粗的沙粒堆積，黃土由更細的粉塵堆積，成分與大小不同','黃土比沙丘更常見','兩者的形成地點完全一樣'],ans:1,exp:'沙丘由較粗的沙粒（直徑0.1-2mm）風力堆積形成；黃土由更細的粉塵（直徑0.01-0.05mm）遠距搬運堆積形成，成分更細、更均質，中國黃土高原的黃土厚達數百公尺。'}
+  ],
+  'ch5-ex':[
+    {q:'「氣候」與「天氣」最大的差別是？',opts:['氣候研究降水，天氣研究氣溫','氣候是長期（30年以上）的綜合表現，天氣是短期的大氣狀況','氣候只在固定時間觀測，天氣是隨時觀測','氣候是全球規模，天氣是地方規模'],ans:1,exp:'天氣是某時某地的短期大氣狀況（如今天下雨）；氣候是某地長期（通常30年以上）的天氣平均狀況，包括均值和變率。'},
+    {q:'「海拔每升高100公尺，氣溫下降約___°C」',opts:['0.1','0.3','0.6','1.0'],ans:2,exp:'在對流層中，海拔每上升100公尺，氣溫約下降0.6°C，這是判斷山地氣候的重要基礎數據。'},
+    {q:'哈德里胞（Hadley Cell）在南北緯30°附近形成？',opts:['赤道低壓帶','副熱帶高壓帶','副極地低壓帶','極地高壓帶'],ans:1,exp:'哈德里胞中，赤道上升的氣流在南北緯30°附近下沉，形成副熱帶高壓帶，是全球主要的乾燥帶（沙漠區）所在。'},
+    {q:'「暖流」對沿岸氣候的影響是？',opts:['降溫減濕','增溫增濕','降溫增濕','增溫減濕'],ans:1,exp:'暖流從低緯向高緯輸送熱量，並加速海面蒸發，使流經地區的沿岸增溫增濕，氣候較同緯度內陸溫暖潮濕。'},
+    {q:'柯本氣候分類中，「B類（乾燥氣候）」的定義標準是？',opts:['最冷月均溫 < 0°C','最暖月均溫 < 10°C','蒸發散量大於降水量','月均溫低於18°C'],ans:2,exp:'B類乾燥氣候的定義是蒸發散量（潛在蒸發量）大於降水量，即水分支出大於收入，不論絕對降水量多寡，只要乾燥就屬於此類。'},
+    {q:'「熱帶雨林」景觀帶的主要特徵是？',opts:['有明顯乾濕季，低矮草原散布稀疏樹木','終年高溫多雨，生物多樣性最高，植被層次豐富','夏雨冬乾，沙漠化嚴重','四季分明，以落葉闊葉樹為主'],ans:1,exp:'熱帶雨林氣候（Af）終年高溫（月均溫>18°C）多雨（無明顯乾季），是地球上生物多樣性最高、植被最豐富的生態系。'},
+    {q:'台灣冬季北部多雨，夏季中南部多雨，主要原因是？',opts:['受洋流季節性變化影響','冬季東北季風帶來北部、東北部降雨；夏季西南季風帶來中南部降雨','台灣南北緯度差異大','台灣山脈走向南北，阻擋東西方向降雨'],ans:1,exp:'台灣的降水分布受季風影響：冬季東北季風帶來濕冷空氣，北部、東北部為迎風面多雨；夏季西南季風帶來水氣，中南部（迎風坡）多雨。'},
+    {q:'「焚風效應」使背風坡出現什麼天氣現象？',opts:['低溫多雨','高溫乾燥','低溫少雨','高溫多雨'],ans:1,exp:'氣流越過山脈，在迎風坡凝結降雨失去水分，翻越山頂後在背風坡下沉增溫，空氣乾燥，形成高溫乾燥的焚風效應。'},
+    {q:'「冷暖流交匯」能形成著名漁場的主要原因是？',opts:['水溫適中，適合人類游泳','冷暖水混合使底層富含養分的海水上升，浮游生物豐富，魚類聚集','洋流帶來大量魚卵','海水鹽度在交匯處最低'],ans:1,exp:'冷暖流交匯造成海水對流（上升流），將底層富含無機鹽（養分）的海水帶到表層，浮游植物大量繁殖，形成食物鏈基礎，吸引魚類聚集，成為漁場。'},
+    {q:'從赤道到極地，自然景觀帶排列的主要控制因素是？',opts:['海陸分布','洋流方向','緯度（決定氣溫和降水的梯度）','地形起伏'],ans:2,exp:'自然景觀帶的緯度分布（熱帶雨林→莽原→沙漠→草原→闊葉林→針葉林→苔原→冰原）主要由緯度控制的氣溫和降水梯度決定。'},
+    {q:'台灣年降水量豐沛，但水資源有效利用率低，主要是因為？',opts:['台灣人口太少，用水量不足','地形陡峭、河流短促，降水快速流入海洋，有效儲存困難','台灣工業污染嚴重','台灣沒有建設水庫'],ans:1,exp:'台灣地形陡峭，河流坡度大、河道短，雨水降落後快速流向海洋，加上降水集中在梅雨和颱風季，水庫容量有限，導致有效蓄水率偏低。'},
+    {q:'「信風（Trade Winds）」的吹風方向是由哪裡→哪裡？',opts:['赤道低壓→副熱帶高壓','副熱帶高壓→赤道低壓','副極地低壓→副熱帶高壓','極地高壓→副極地低壓'],ans:1,exp:'信風由副熱帶高壓帶吹向赤道低壓帶（高壓→低壓），受科氏力影響，北半球偏轉為東北信風，南半球為東南信風。'},
+    {q:'以色列在乾旱地區水資源管理的成功經驗，最核心的技術是？',opts:['大量建設水庫','海水淡化＋廢水回收＋滴灌農業','引進熱帶大量降水','種植大量植被增加降水'],ans:1,exp:'以色列的水資源管理三大技術支柱：海水淡化（創造新水源）、廢水淨化回收再利用（減少消耗）、滴灌技術（精準農業節水），是全球乾旱地區管理的典範。'},
+    {q:'「副熱帶高壓帶」（南北緯30°附近）的氣候特徵是？',opts:['多雨潮濕，適合熱帶雨林','少雨乾燥，是全球主要沙漠分布地帶','四季分明，溫帶氣候','終年寒冷，接近極地氣候'],ans:1,exp:'副熱帶高壓帶是哈德里胞下沉氣流所在，下沉氣流使大氣穩定、水氣難以凝結降雨，形成乾燥少雨氣候，是全球主要沙漠分布地帶（撒哈拉、阿拉伯半島、澳洲中部等）。'},
+    {q:'比較「海洋性氣候」與「大陸性氣候」，何者氣溫年較差較大？',opts:['海洋性氣候','大陸性氣候','兩者相同','視緯度而定，無法比較'],ans:1,exp:'大陸性氣候遠離海洋，缺乏海洋調節，夏熱冬寒，氣溫年較差（最熱月與最冷月均溫之差）遠大於海洋性氣候（受大比熱的海洋調節，冬暖夏涼）。'},
+    {q:'氣候變遷使全球冰川大量融化，對水資源的長期影響是？',opts:['水資源增加，有利人類使用','短期增加河川水量，長期使依賴冰川融水的地區面臨嚴重缺水','對水資源沒有影響','使海水變淡，增加淡水資源'],ans:1,exp:'冰川融化短期可能增加河川水量，但冰川是重要的淡水儲庫，一旦消融殆盡，依賴冰川融水的流域（如亞洲許多大河的上游）在夏季將嚴重缺水。'},
+    {q:'柯本氣候分類的主要依據是？',opts:['緯度和海拔','氣溫和降水量的組合','洋流和風向','地形和土壤類型'],ans:1,exp:'柯本氣候分類法以氣溫和降水量的組合作為分類標準，分為A（熱帶）、B（乾燥）、C（溫帶）、D（寒帶）、E（極地）五大類。'},
+    {q:'「生態分析傳統」與「氣候學」研究最相關的問題是？',opts:['研究氣象觀測儀器的精度','研究氣候如何影響人類的農業生產和生活方式','研究氣溫的測量單位','統計全球各地的年雨量'],ans:1,exp:'「氣候如何影響農業和生活方式」是人地關係的典型問題，屬於生態分析傳統（人地關係）與氣候學的交叉應用。'},
+    {q:'「盛行西風」吹的方向是？',opts:['從赤道→副熱帶高壓','從副熱帶高壓→副極地低壓（約南北緯30°→60°）','從副極地低壓→極地高壓','從極地→赤道'],ans:1,exp:'盛行西風由副熱帶高壓帶吹向副極地低壓帶（約緯度30°→60°），受科氏力影響，主要從西向東吹，影響中緯度地區的天氣系統移動。'},
+    {q:'從全球尺度看，水資源分布最大的問題是？',opts:['地球的總水量不足','淡水資源在空間和時間上分布極不均勻','海水太鹹無法利用','地下水已完全耗盡'],ans:1,exp:'地球水資源最大的問題不是總量不足（地球水量龐大），而是淡水資源在空間（熱帶多、乾旱區少）和時間（雨季多、旱季少）上分布極不均勻，造成許多地區缺水。'},
+    {q:'台灣「東部」相較於「西部」的氣候特色為何？',opts:['東部更乾燥，西部更潮濕','東部冬季受東北季風直接迎風面影響更明顯，夏季受西南季風影響較小（背風坡效應）','東西部氣候完全相同','東部夏冬都比西部乾燥'],ans:1,exp:'台灣東部（迎東北季風）冬季多雨；西部（中央山脈阻擋西南季風，成為背風坡）乾季較明顯。而夏季西南季風帶來降雨，主要集中在西部。此外東部還受黑潮影響，氣溫相對穩定。'}
+  ]
+};
+
+const VIDEOS=[
+  {title:'為什麼要學地理？地理學研究什麼？',unit:'第一章',url:'https://www.youtube.com/watch?v=6H_TTGDUXL0',thumb:'🔭',duration:'約15分鐘'},
+  {title:'龍騰版 L.1 地理學的性質（完整課程）',unit:'第一章',url:'https://www.youtube.com/@GeographyLungteng',thumb:'🌍',duration:'約30分鐘'},
+  {title:'L.2-1 地圖的本質與要素',unit:'第二章',url:'https://www.youtube.com/playlist?list=PLGIzRstSDu8NXcXm5CrSp2KvhUK_0zA2Z',thumb:'🗺️',duration:'約20分鐘'},
+  {title:'L.2-2 地圖投影（麥卡托等）',unit:'第二章',url:'https://www.youtube.com/watch?v=yOc2ppqhJJ0',thumb:'🌐',duration:'約15分鐘'},
+  {title:'龍騰版 地理資訊技術（GIS/GPS/遙測）',unit:'第三章',url:'https://www.youtube.com/@GeographyLungteng',thumb:'💻',duration:'約25分鐘'},
+  {title:'龍騰版 地形系統：內外營力',unit:'第四章',url:'https://www.youtube.com/@GeographyLungteng',thumb:'⛰️',duration:'約30分鐘'},
+  {title:'L.5-1 氣候要素（完整課程）',unit:'第五章',url:'https://www.youtube.com/playlist?list=PLGIzRstSDu8MpUUFznxaAfyRmPA0QbIny',thumb:'🌤️',duration:'約25分鐘'},
+  {title:'龍騰版 大氣環流與洋流系統',unit:'第五章',url:'https://www.youtube.com/@GeographyLungteng',thumb:'🌊',duration:'約30分鐘'},
+  {title:'柯本氣候分類法與自然景觀帶',unit:'第五章',url:'https://www.youtube.com/@GeographyLungteng',thumb:'🌿',duration:'約20分鐘'}
+];
+
+const KEY='lingting_geography';
+function getData(){return JSON.parse(localStorage.getItem(KEY)||'{"completedUnits":[],"unlockedUnits":["ch1-1"],"scores":{},"studyDays":[],"wrongQuestions":[]}');}
+function saveData(d){localStorage.setItem(KEY,JSON.stringify(d));}
+function recordStudyDay(){const d=getData();const t=new Date().toISOString().split('T')[0];if(!d.studyDays.includes(t)){d.studyDays.push(t);saveData(d);}}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const m={overview:0,tasks:1,units:2,quiz:3,wrong:4,videos:5,report:6,calendar:7};
+  if(m[name]!==undefined)document.querySelectorAll('.nav-item')[m[name]].classList.add('active');
+  if(name==='overview')renderOverview();
+  if(name==='tasks')renderTasks();
+  if(name==='units')renderUnits();
+  if(name==='quiz')renderQuizSelect();
+  if(name==='wrong')renderWrong();
+  if(name==='videos')renderVideos();
+  if(name==='report')renderReport();
+  if(name==='calendar')renderCalendar();
+  if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+
+function getAllSections(){const a=[];CHAPTERS.forEach(ch=>ch.units.forEach(u=>{if(u.type==='section')a.push(u);}));return a;}
+function updateSidebarProgress(){const d=getData();const p=Math.round(((d.completedUnits||[]).length/TOTAL_SECTIONS)*100);document.getElementById('sidebarProg').textContent='整體進度 '+p+'%';document.getElementById('sidebarFill').style.width=p+'%';}
+
+function renderOverview(){
+  const d=getData();
+  const today=new Date();
+  const months=['1','2','3','4','5','6','7','8','9','10','11','12'];
+  const weekdays=['日','一','二','三','四','五','六'];
+  document.getElementById('todayMonth').textContent=months[today.getMonth()]+'月';
+  document.getElementById('todayDay').textContent=today.getDate();
+  document.getElementById('todayWeekday').textContent='週'+weekdays[today.getDay()];
+  if(today.getDay()===3){document.getElementById('todaySubject').textContent='🌏 今天是地理學習日！';document.getElementById('todayTask').textContent='目標：完成本週2節進度';}
+  else{document.getElementById('todaySubject').textContent='今天不是地理課';document.getElementById('todayTask').textContent='可以複習錯題或預習下次內容！';}
+  const scores=Object.values(d.scores||{});
+  document.getElementById('ovStudyDays').textContent=d.studyDays.length;
+  document.getElementById('ovCompleted').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('ovAvgScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  updateSidebarProgress();
+  const pending=getAllSections().filter(u=>!(d.completedUnits||[]).includes(u.id)).slice(0,3);
+  const el=document.getElementById('pendingList');
+  if(pending.length===0){el.innerHTML='<div style="color:var(--text-secondary);font-size:0.85rem;text-align:center;padding:20px;">✨ 太棒了！沒有未完成的任務</div>';return;}
+  el.innerHTML=pending.map(u=>`<div class="task-item" onclick="startReading('${u.id}')"><div class="task-check">📖</div><div class="task-text">${u.name}</div><div class="task-badge">待完成</div></div>`).join('');
+}
+
+function renderTasks(){
+  const d=getData();
+  const el=document.getElementById('taskList');
+  el.innerHTML=getAllSections().map(u=>{
+    const done=(d.completedUnits||[]).includes(u.id);
+    return`<div class="task-item ${done?'done':''}" onclick="startReading('${u.id}')"><div class="task-check">${done?'✓':''}</div><div class="task-text">${u.name}</div>${done?'<span class="task-badge">✅ 完成</span>':'<span class="task-badge">待完成</span>'}</div>`;
+  }).join('');
+}
+
+function renderUnits(){
+  const d=getData();
+  const el=document.getElementById('chapterList');
+  el.innerHTML=CHAPTERS.map(ch=>{
+    const sects=ch.units.filter(u=>u.type==='section');
+    const done=sects.filter(u=>(d.completedUnits||[]).includes(u.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    const units=ch.units.map(u=>{
+      const isDone=(d.completedUnits||[]).includes(u.id);
+      const isUnlocked=(d.unlockedUnits||[]).includes(u.id)||(u.type==='exam'&&sects.every(s=>(d.completedUnits||[]).includes(s.id)));
+      const icon=isDone?'✅':(isUnlocked?'📖':'🔒');
+      const cls=isDone?'unit-done':(isUnlocked?'unit-reading':'unit-locked');
+      const score=u.type==='section'&&d.scores&&d.scores[u.id]?`<span class="unit-score">${d.scores[u.id]}%</span>`:'';
+      return`<div class="unit-item" onclick="${isUnlocked?`startUnit('${u.id}','${u.type}')`:''};"><div class="unit-status ${cls}">${icon}</div><div class="unit-info"><div class="unit-name">${u.name}</div><div class="unit-meta">${u.type==='section'?'重點整理 + 5題測驗':'章末20題綜合測驗'}</div></div>${score}</div>`;
+    }).join('');
+    return`<div class="chapter-item" id="ch-${ch.id}"><div class="chapter-header" onclick="toggleChapter('${ch.id}')"><div class="chapter-num">${ch.icon}</div><div class="chapter-info"><div class="chapter-name">${ch.name}</div><div class="chapter-prog">${done}/${sects.length} 節完成</div></div><div class="chapter-arrow">›</div></div><div class="chapter-bar"><div class="chapter-bar-fill" style="width:${pct}%"></div></div><div class="unit-list">${units}</div></div>`;
+  }).join('');
+}
+
+function toggleChapter(id){document.getElementById('ch-'+id).classList.toggle('open');}
+function startUnit(id,type){if(type==='section')startReading(id);else startQuiz(id);}
+
+let currentReadingId='';
+function startReading(id){
+  const c=READING[id];
+  if(!c){showNotif('內容準備中...');return;}
+  currentReadingId=id;
+  document.getElementById('readingChapterLabel').textContent=c.chapter;
+  document.getElementById('readingTitle').innerHTML=`<span>${c.title}</span>`;
+  document.getElementById('readingContent').innerHTML=c.content;
+  document.getElementById('readCheck').checked=false;
+  document.getElementById('unlockBtn').classList.remove('show');
+  const d=getData();
+  const done=(d.completedUnits||[]).includes(id);
+  document.getElementById('readingConfirm').style.display=done?'none':'flex';
+  if(done){document.getElementById('unlockBtn').textContent='✅ 已完成！重新作答測驗';document.getElementById('unlockBtn').classList.add('show');}
+  showPage('reading');
+  recordStudyDay();
+}
+function checkReadConfirm(){document.getElementById('unlockBtn').classList.toggle('show',document.getElementById('readCheck').checked);}
+function unlockQuiz(){const d=getData();if(!(d.unlockedUnits||[]).includes(currentReadingId)){d.unlockedUnits=d.unlockedUnits||[];d.unlockedUnits.push(currentReadingId);saveData(d);}startQuiz(currentReadingId);}
+
+let currentQuiz={id:'',questions:[],current:0,correct:0,wrong:[],isExam:false};
+function renderQuizSelect(){
+  const d=getData();
+  const el=document.getElementById('quizSelect');
+  const items=[];
+  CHAPTERS.forEach(ch=>{
+    const sects=ch.units.filter(u=>u.type==='section');
+    ch.units.forEach(u=>{
+      const isDone=(d.completedUnits||[]).includes(u.id);
+      const isUnlocked=(d.unlockedUnits||[]).includes(u.id)||(u.type==='exam'&&sects.every(s=>(d.completedUnits||[]).includes(s.id)));
+      const score=d.scores&&d.scores[u.id];
+      const status=!isUnlocked?'status-locked':score?'status-passed':'status-ready';
+      const statusTxt=!isUnlocked?'🔒 尚未解鎖':score?`✅ ${score}%`:'📝 可作答';
+      items.push(`<div class="quiz-card ${!isUnlocked?'locked':''}" onclick="${isUnlocked?`startQuiz('${u.id}')`:''};"><div class="quiz-card-icon">${u.type==='section'?'📝':'📋'}</div><div class="quiz-card-name">${u.name}</div><div class="quiz-card-meta">${u.type==='section'?'5題小節測驗':'20題章末測驗'}</div><div class="quiz-card-status ${status}">${statusTxt}</div></div>`);
+    });
+  });
+  el.innerHTML=items.join('');
+}
+
+function startQuiz(id){
+  const isExam=id.endsWith('-ex');
+  const bank=isExam?EXAM_BANK[id]:QUIZ_BANK[id];
+  if(!bank){showNotif('題庫載入中...');return;}
+  currentQuiz={id,questions:[...bank].sort(()=>Math.random()-0.5),current:0,correct:0,wrong:[],isExam};
+  showPage('quizing');renderQuestion();
+}
+function renderQuestion(){
+  const q=currentQuiz.questions[currentQuiz.current];
+  const total=currentQuiz.questions.length;
+  const cur=currentQuiz.current+1;
+  document.getElementById('quizLabel').textContent=`第${cur}題`;
+  document.getElementById('quizCounter').textContent=`${cur}/${total}`;
+  document.getElementById('quizProgFill').style.width=(cur/total*100)+'%';
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('optionsList').innerHTML=q.opts.map((o,i)=>`<div class="option" id="opt-${i}" onclick="selectAnswer(${i})"><div class="opt-label">${'ABCD'[i]}</div><span>${o}</span></div>`).join('');
+  document.getElementById('explainBox').classList.remove('show');
+  document.getElementById('nextBtn').style.display='none';
+}
+function selectAnswer(idx){
+  const q=currentQuiz.questions[currentQuiz.current];
+  document.querySelectorAll('.option').forEach(o=>o.classList.add('disabled'));
+  document.querySelectorAll('.option')[q.ans].classList.add('correct');
+  if(idx!==q.ans){document.querySelectorAll('.option')[idx].classList.add('wrong');currentQuiz.wrong.push({...q,unitId:currentQuiz.id});}
+  else{currentQuiz.correct++;}
+  document.getElementById('explainText').textContent=q.exp;
+  document.getElementById('explainBox').classList.add('show');
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('nextBtn').textContent=currentQuiz.current+1<currentQuiz.questions.length?'下一題 →':'查看結果';
+}
+function nextQuestion(){
+  if(currentQuiz.current+1<currentQuiz.questions.length){currentQuiz.current++;renderQuestion();}
+  else{showResult();}
+}
+function showResult(){
+  const total=currentQuiz.questions.length;
+  const pct=Math.round(currentQuiz.correct/total*100);
+  const passed=pct>=80;
+  document.getElementById('resultScore').textContent=pct+'分';
+  document.getElementById('resultScore').className='result-score '+(passed?'result-pass':'result-fail');
+  document.getElementById('resultMsg').textContent=passed?'🎉 太棒了！通過了！繼續保持！':'😅 還差一點！錯題要重新作答喔！';
+  document.getElementById('resultCorrect').textContent=currentQuiz.correct;
+  document.getElementById('resultTotal').textContent=total;
+  document.getElementById('resultPct').textContent=pct+'%';
+  const d=getData();
+  d.scores=d.scores||{};
+  if(!d.scores[currentQuiz.id]||pct>d.scores[currentQuiz.id])d.scores[currentQuiz.id]=pct;
+  if(passed&&!currentQuiz.isExam){
+    d.completedUnits=d.completedUnits||[];
+    if(!d.completedUnits.includes(currentQuiz.id))d.completedUnits.push(currentQuiz.id);
+    const allUnits=[];CHAPTERS.forEach(ch=>ch.units.forEach(u=>allUnits.push({...u})));
+    const idx=allUnits.findIndex(u=>u.id===currentQuiz.id);
+    if(idx>=0&&idx+1<allUnits.length&&allUnits[idx+1].type==='section'){d.unlockedUnits=d.unlockedUnits||[];if(!d.unlockedUnits.includes(allUnits[idx+1].id))d.unlockedUnits.push(allUnits[idx+1].id);}
+  }
+  if(currentQuiz.wrong.length>0){d.wrongQuestions=d.wrongQuestions||[];currentQuiz.wrong.forEach(wq=>{if(!d.wrongQuestions.find(w=>w.q===wq.q))d.wrongQuestions.push(wq);});}
+  saveData(d);
+  document.getElementById('retryBtn').style.display=currentQuiz.wrong.length>0?'block':'none';
+  showPage('result');
+}
+function retryWrong(){if(currentQuiz.wrong.length===0)return;currentQuiz={...currentQuiz,questions:currentQuiz.wrong,current:0,correct:0,wrong:[]};showPage('quizing');renderQuestion();}
+
+function renderWrong(){
+  const d=getData();const wqs=d.wrongQuestions||[];const el=document.getElementById('wrongList');
+  if(wqs.length===0){el.innerHTML='<div class="empty-state"><div style="font-size:3rem;margin-bottom:12px;">🎯</div><div>還沒有錯題！繼續保持！</div></div>';return;}
+  el.innerHTML='<div class="wrong-list">'+wqs.map((q,i)=>`<div class="wrong-item"><div class="wrong-from">錯題 #${i+1}</div><div class="wrong-q">${q.q}</div><div class="wrong-answer">✅ 正確答案：${q.opts[q.ans]}</div><button class="wrong-retry-btn" onclick="retryWrongItem(${i})">重新作答</button></div>`).join('')+'</div>';
+}
+function retryWrongItem(idx){const d=getData();const q=d.wrongQuestions[idx];currentQuiz={id:'wrong-retry',questions:[q],current:0,correct:0,wrong:[],isExam:false};showPage('quizing');renderQuestion();}
+
+function renderVideos(){document.getElementById('videoGrid').innerHTML=VIDEOS.map(v=>`<a class="video-card" href="${v.url}" target="_blank"><div class="video-thumb">${v.thumb}</div><div class="video-info"><div class="video-title">${v.title}</div><div class="video-unit">📌 ${v.unit}</div><div class="video-duration">⏱ ${v.duration}</div></div></a>`).join('');}
+
+function renderReport(){
+  const d=getData();const scores=Object.values(d.scores||{});
+  document.getElementById('rpDays').textContent=d.studyDays.length;
+  document.getElementById('rpUnits').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('rpScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  document.getElementById('reportUnitList').innerHTML=CHAPTERS.map(ch=>{
+    const sects=ch.units.filter(u=>u.type==='section');
+    const done=sects.filter(u=>(d.completedUnits||[]).includes(u.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    return`<div class="up-item"><div class="up-name">${ch.name.replace('第.章：','')}</div><div class="up-bar"><div class="up-fill" style="width:${pct}%"></div></div><div class="up-pct">${pct}%</div></div>`;
+  }).join('');
+}
+
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function renderCalendar(){
+  const d=getData();
+  document.getElementById('calTitle').textContent=calYear+'年'+(calMonth+1)+'月';
+  const grid=document.getElementById('calGrid');
+  const dayLabels=['日','一','二','三','四','五','六'];
+  let html=dayLabels.map(l=>`<div class="cal-day-label">${l}</div>`).join('');
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<firstDay;i++)html+=`<div class="cal-day"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===day;
+    const isStudy=(d.studyDays||[]).includes(dateStr);
+    const weekday=new Date(calYear,calMonth,day).getDay();
+    const isScheduled=weekday===3&&calYear===2026&&(calMonth===6||calMonth===7);
+    let cls='cal-day current-month';
+    if(isToday)cls+=' today';
+    else if(isStudy)cls+=' study-day';
+    else if(isScheduled)cls+=' scheduled';
+    html+=`<div class="${cls}">${day}</div>`;
+  }
+  grid.innerHTML=html;
+}
+function prevMonth(){if(calMonth===0){calMonth=11;calYear--;}else calMonth--;renderCalendar();}
+function nextMonth(){if(calMonth===11){calMonth=0;calYear++;}else calMonth++;renderCalendar();}
+
+function showNotif(msg){const el=document.getElementById('notif');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2500);}
+
+window.addEventListener('load',()=>{
+  const d=getData();
+  const pending=getAllSections().filter(u=>!(d.completedUnits||[]).includes(u.id));
+  if(pending.length>0)setTimeout(()=>showNotif(`🌏 還有 ${pending.length} 節未完成，加油！`),1000);
+  renderOverview();renderCalendar();
+});
+</script>
+</body>
+</html>

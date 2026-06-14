@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歷史｜翎庭學霸養成系統</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+:root {
+  --bg-deep:#0d0b1a;--bg-card:#1a1630;--bg-hover:#241e42;
+  --purple-1:#7c3aed;--purple-2:#9f67f7;--purple-light:#c4b5fd;
+  --gold-1:#f59e0b;--gold-2:#fbbf24;--gold-light:#fde68a;
+  --red-1:#ef4444;--red-2:#f87171;--red-dark:#991b1b;--red-glow:rgba(239,68,68,0.25);
+  --text-primary:#f8f4ff;--text-secondary:#a89bc2;
+  --border:rgba(124,58,237,0.2);--border-red:rgba(239,68,68,0.3);
+  --success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg-deep);color:var(--text-primary);min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 15%,rgba(239,68,68,0.1) 0%,transparent 50%),radial-gradient(ellipse at 85% 85%,rgba(124,58,237,0.08) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;min-height:100vh;position:relative;z-index:1;}
+
+/* Sidebar */
+.sidebar{width:240px;background:rgba(26,22,48,0.95);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform 0.3s ease;overflow-y:auto;}
+.sidebar-header{padding:24px 20px 20px;border-bottom:1px solid var(--border);}
+.back-btn{display:flex;align-items:center;gap:8px;color:var(--text-secondary);text-decoration:none;font-size:0.82rem;margin-bottom:16px;transition:color 0.2s;}
+.back-btn:hover{color:var(--gold-1);}
+.subject-badge{display:flex;align-items:center;gap:10px;}
+.subject-icon-sm{font-size:1.6rem;}
+.subject-label{font-size:1rem;font-weight:900;color:var(--red-1);letter-spacing:0.05em;}
+.subject-sub{font-size:0.72rem;color:var(--text-secondary);}
+
+.nav-section{padding:16px 12px 8px;font-size:0.68rem;color:var(--text-secondary);letter-spacing:0.12em;font-weight:700;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:10px;cursor:pointer;transition:all 0.2s;font-size:0.88rem;color:var(--text-secondary);margin:2px 8px;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text-primary);}
+.nav-item.active{background:rgba(239,68,68,0.15);color:var(--red-1);border-left:3px solid var(--red-1);}
+.nav-icon{font-size:1rem;width:20px;text-align:center;}
+
+.sidebar-footer{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.progress-mini{font-size:0.75rem;color:var(--text-secondary);margin-bottom:6px;}
+.progress-bar-sm{background:rgba(255,255,255,0.08);border-radius:99px;height:4px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-dark),var(--red-1));transition:width 0.5s ease;}
+
+/* Main content */
+.main{margin-left:240px;flex:1;padding:28px 32px;max-width:100%;}
+
+/* Mobile */
+.mobile-header{display:none;background:rgba(26,22,48,0.95);border-bottom:1px solid var(--border);padding:14px 16px;align-items:center;gap:12px;position:sticky;top:0;z-index:50;}
+.hamburger{background:none;border:none;color:var(--text-primary);font-size:1.3rem;cursor:pointer;padding:4px;}
+.mobile-title{font-size:1rem;font-weight:700;color:var(--red-1);}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90;}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;padding:16px;}
+  .mobile-header{display:flex;}
+  .overlay.show{display:block;}
+}
+
+/* ===== PAGE SECTIONS ===== */
+.page{display:none;}
+.page.active{display:block;}
+
+/* Page Header */
+.page-header{margin-bottom:28px;}
+.page-title{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:900;margin-bottom:6px;}
+.page-title span{color:var(--red-1);}
+.page-desc{font-size:0.85rem;color:var(--text-secondary);}
+
+/* Cards */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.card-title{font-size:0.8rem;color:var(--gold-1);letter-spacing:0.12em;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+/* Stats Row */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.stat-item{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.stat-num{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--red-1),var(--gold-1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:4px;}
+
+/* ===== 今日總覽 ===== */
+.today-banner{background:linear-gradient(135deg,rgba(239,68,68,0.15),rgba(124,58,237,0.1));border:1px solid var(--border-red);border-radius:16px;padding:24px;margin-bottom:20px;display:flex;align-items:center;gap:20px;}
+.today-date{text-align:center;flex-shrink:0;}
+.today-month{font-size:0.7rem;color:var(--red-1);letter-spacing:0.1em;}
+.today-day{font-size:2.4rem;font-weight:900;color:var(--text-primary);line-height:1;}
+.today-weekday{font-size:0.72rem;color:var(--text-secondary);}
+.today-info{flex:1;}
+.today-subject{font-size:1rem;font-weight:700;color:var(--red-1);margin-bottom:4px;}
+.today-task{font-size:0.85rem;color:var(--text-secondary);}
+
+/* Task List */
+.task-list{display:flex;flex-direction:column;gap:10px;}
+.task-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;}
+.task-item:hover{border-color:var(--border-red);background:rgba(239,68,68,0.05);}
+.task-item.done{opacity:0.6;}
+.task-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border-red);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;font-size:0.8rem;}
+.task-item.done .task-check{background:var(--success);border-color:var(--success);}
+.task-text{flex:1;font-size:0.9rem;}
+.task-item.done .task-text{text-decoration:line-through;color:var(--text-secondary);}
+.task-badge{font-size:0.7rem;padding:3px 8px;border-radius:99px;background:rgba(239,68,68,0.15);color:var(--red-1);}
+
+/* ===== 單元導覽 ===== */
+.chapter-list{display:flex;flex-direction:column;gap:12px;}
+.chapter-item{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.chapter-header{padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background 0.2s;}
+.chapter-header:hover{background:var(--bg-hover);}
+.chapter-num{width:36px;height:36px;border-radius:10px;background:rgba(239,68,68,0.15);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--red-1);flex-shrink:0;}
+.chapter-info{flex:1;}
+.chapter-name{font-size:0.95rem;font-weight:700;margin-bottom:3px;}
+.chapter-prog{font-size:0.72rem;color:var(--text-secondary);}
+.chapter-arrow{color:var(--text-secondary);transition:transform 0.3s;font-size:1rem;}
+.chapter-item.open .chapter-arrow{transform:rotate(90deg);}
+.chapter-bar{height:3px;background:rgba(255,255,255,0.06);}
+.chapter-bar-fill{height:100%;background:linear-gradient(90deg,var(--red-dark),var(--red-1));transition:width 0.5s;}
+
+.unit-list{padding:0 16px 16px;display:none;flex-direction:column;gap:8px;}
+.chapter-item.open .unit-list{display:flex;}
+.unit-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,255,255,0.03);border-radius:10px;cursor:pointer;transition:all 0.2s;border:1px solid transparent;}
+.unit-item:hover{border-color:var(--border-red);background:rgba(239,68,68,0.05);}
+.unit-status{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.8rem;flex-shrink:0;}
+.unit-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.unit-reading{background:rgba(245,158,11,0.15);color:var(--gold-1);}
+.unit-done{background:rgba(16,185,129,0.15);color:var(--success);}
+.unit-info{flex:1;}
+.unit-name{font-size:0.88rem;font-weight:500;margin-bottom:2px;}
+.unit-meta{font-size:0.7rem;color:var(--text-secondary);}
+.unit-score{font-size:0.75rem;font-weight:700;color:var(--success);}
+
+/* ===== 閱讀頁面 ===== */
+.reading-nav{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.reading-back{background:none;border:1px solid var(--border);color:var(--text-secondary);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.85rem;transition:all 0.2s;font-family:inherit;}
+.reading-back:hover{border-color:var(--red-1);color:var(--red-1);}
+.reading-chapter-label{font-size:0.8rem;color:var(--text-secondary);}
+.reading-title{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:900;margin-bottom:20px;color:var(--text-primary);}
+.reading-title span{color:var(--red-1);}
+
+.reading-content{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;line-height:1.9;}
+.reading-content h3{font-size:1rem;color:var(--gold-1);margin:20px 0 10px;font-weight:700;}
+.reading-content h3:first-child{margin-top:0;}
+.reading-content p{font-size:0.9rem;color:var(--text-primary);margin-bottom:12px;}
+.reading-content strong{color:var(--red-2);}
+.reading-content ul{padding-left:20px;margin-bottom:12px;}
+.reading-content li{font-size:0.9rem;margin-bottom:6px;color:var(--text-primary);}
+.key-term{display:inline-block;background:rgba(239,68,68,0.12);border:1px solid var(--border-red);color:var(--red-2);padding:1px 8px;border-radius:6px;font-size:0.82rem;margin:2px;}
+
+.reading-confirm{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.2s;margin-bottom:16px;}
+.reading-confirm:hover{background:rgba(16,185,129,0.15);}
+.reading-confirm input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:var(--success);}
+.reading-confirm label{font-size:0.9rem;cursor:pointer;color:var(--text-primary);}
+
+.unlock-btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:1rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.3s;background:linear-gradient(135deg,var(--red-dark),var(--red-1));color:white;display:none;}
+.unlock-btn.show{display:block;}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--red-glow);}
+.unlock-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* ===== 測驗系統 ===== */
+.quiz-select{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.quiz-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.quiz-card:hover{border-color:var(--border-red);transform:translateY(-2px);}
+.quiz-card.locked{opacity:0.5;cursor:not-allowed;}
+.quiz-card.locked:hover{transform:none;border-color:var(--border);}
+.quiz-card-icon{font-size:1.5rem;margin-bottom:10px;}
+.quiz-card-name{font-size:0.9rem;font-weight:700;margin-bottom:4px;}
+.quiz-card-meta{font-size:0.72rem;color:var(--text-secondary);}
+.quiz-card-status{margin-top:10px;font-size:0.72rem;padding:3px 8px;border-radius:99px;display:inline-block;}
+.status-locked{background:rgba(255,255,255,0.06);color:var(--text-secondary);}
+.status-ready{background:rgba(239,68,68,0.15);color:var(--red-1);}
+.status-passed{background:rgba(16,185,129,0.15);color:var(--success);}
+.status-failed{background:rgba(245,158,11,0.15);color:var(--warning);}
+
+/* Quiz Taking */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:gap;}
+.quiz-info{font-size:0.85rem;color:var(--text-secondary);}
+.quiz-progress-bar{flex:1;max-width:200px;background:rgba(255,255,255,0.08);border-radius:99px;height:6px;margin:0 16px;overflow:hidden;}
+.quiz-prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-dark),var(--red-1));transition:width 0.3s;}
+.quiz-num{font-size:0.85rem;color:var(--red-1);font-weight:700;}
+
+.question-card{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;}
+.q-text{font-size:1rem;line-height:1.7;margin-bottom:24px;font-weight:500;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:rgba(255,255,255,0.03);border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-size:0.9rem;}
+.option:hover:not(.disabled){border-color:var(--border-red);background:rgba(239,68,68,0.05);}
+.option.selected{border-color:var(--red-1);background:rgba(239,68,68,0.1);}
+.option.correct{border-color:var(--success);background:rgba(16,185,129,0.1);}
+.option.wrong{border-color:var(--danger);background:rgba(239,68,68,0.1);}
+.option.disabled{cursor:not-allowed;}
+.opt-label{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;flex-shrink:0;}
+.option.correct .opt-label{background:var(--success);color:white;}
+.option.wrong .opt-label{background:var(--danger);color:white;}
+
+.explain-box{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:16px;margin-top:12px;font-size:0.85rem;line-height:1.6;display:none;}
+.explain-box.show{display:block;}
+.explain-title{color:var(--success);font-weight:700;margin-bottom:6px;}
+
+.quiz-btn{padding:12px 28px;border-radius:10px;border:none;font-size:0.9rem;font-weight:700;font-family:inherit;cursor:pointer;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--red-dark),var(--red-1));color:white;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px var(--red-glow);}
+.btn-secondary{background:rgba(255,255,255,0.08);color:var(--text-primary);border:1px solid var(--border);}
+.btn-secondary:hover{background:rgba(255,255,255,0.12);}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;}
+
+/* Result */
+.result-card{text-align:center;padding:40px 24px;}
+.result-score{font-size:4rem;font-weight:900;margin-bottom:8px;}
+.result-pass{color:var(--success);}
+.result-fail{color:var(--danger);}
+.result-msg{font-size:1.1rem;margin-bottom:24px;color:var(--text-secondary);}
+.result-detail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:320px;margin:0 auto 28px;}
+.result-item{background:rgba(255,255,255,0.05);border-radius:10px;padding:12px;}
+.result-item-num{font-size:1.4rem;font-weight:900;color:var(--red-1);}
+.result-item-lbl{font-size:0.7rem;color:var(--text-secondary);margin-top:2px;}
+
+/* ===== 錯題本 ===== */
+.wrong-list{display:flex;flex-direction:column;gap:12px;}
+.wrong-item{background:var(--bg-card);border:1px solid var(--border-red);border-radius:14px;padding:18px;}
+.wrong-from{font-size:0.72rem;color:var(--red-1);margin-bottom:8px;letter-spacing:0.05em;}
+.wrong-q{font-size:0.9rem;margin-bottom:10px;line-height:1.5;}
+.wrong-answer{font-size:0.82rem;color:var(--success);}
+.wrong-retry-btn{background:rgba(239,68,68,0.1);border:1px solid var(--border-red);color:var(--red-1);padding:6px 14px;border-radius:8px;font-size:0.8rem;cursor:pointer;font-family:inherit;margin-top:10px;transition:all 0.2s;}
+.wrong-retry-btn:hover{background:rgba(239,68,68,0.2);}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-secondary);}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+
+/* ===== 影片資源 ===== */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.video-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:all 0.2s;text-decoration:none;}
+.video-card:hover{border-color:var(--border-red);transform:translateY(-2px);}
+.video-thumb{background:linear-gradient(135deg,var(--red-dark),rgba(124,58,237,0.5));height:120px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.video-info{padding:14px;}
+.video-title{font-size:0.88rem;font-weight:700;margin-bottom:4px;color:var(--text-primary);}
+.video-unit{font-size:0.72rem;color:var(--red-1);}
+.video-duration{font-size:0.7rem;color:var(--text-secondary);margin-top:6px;}
+
+/* ===== 學習報表 ===== */
+.report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px;}
+@media(max-width:480px){.report-grid{grid-template-columns:1fr;}.stats-row{grid-template-columns:repeat(3,1fr);}}
+.report-card{background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.report-card-title{font-size:0.75rem;color:var(--text-secondary);margin-bottom:12px;}
+.report-big{font-size:2rem;font-weight:900;color:var(--red-1);}
+.unit-progress-list{display:flex;flex-direction:column;gap:8px;}
+.up-item{display:flex;align-items:center;gap:10px;font-size:0.8rem;}
+.up-name{flex:1;color:var(--text-secondary);font-size:0.78rem;}
+.up-bar{flex:2;background:rgba(255,255,255,0.06);border-radius:99px;height:5px;overflow:hidden;}
+.up-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red-dark),var(--red-1));}
+.up-pct{width:32px;text-align:right;font-size:0.72rem;color:var(--red-1);}
+
+/* ===== 學習日曆 ===== */
+.calendar-wrap{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.cal-title{font-size:1rem;font-weight:700;color:var(--text-primary);}
+.cal-nav{background:none;border:1px solid var(--border);color:var(--text-secondary);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;transition:all 0.2s;}
+.cal-nav:hover{border-color:var(--red-1);color:var(--red-1);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-label{text-align:center;font-size:0.7rem;color:var(--text-secondary);padding:4px 0;font-weight:700;}
+.cal-day{text-align:center;padding:6px 2px;border-radius:8px;font-size:0.8rem;color:var(--text-secondary);}
+.cal-day.current-month{color:var(--text-primary);}
+.cal-day.today{background:rgba(239,68,68,0.2);color:var(--red-1);font-weight:700;}
+.cal-day.study-day{background:rgba(239,68,68,0.1);color:var(--red-2);}
+.cal-day.scheduled{border:1px solid var(--border-red);}
+.cal-legend{display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:0.72rem;color:var(--text-secondary);}
+.legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* Footer */
+.site-footer{text-align:center;padding:24px;border-top:1px solid var(--border);margin-top:auto;font-size:0.72rem;color:var(--text-secondary);}
+
+/* Notification */
+.notif{position:fixed;top:20px;right:20px;background:var(--bg-card);border:1px solid var(--border-red);border-radius:12px;padding:14px 18px;font-size:0.85rem;z-index:999;transform:translateX(120%);transition:transform 0.3s ease;max-width:280px;}
+.notif.show{transform:translateX(0);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <a href="index.html" class="back-btn">← 返回首頁</a>
+    <div class="subject-badge">
+      <div class="subject-icon-sm">📜</div>
+      <div>
+        <div class="subject-label">歷史</div>
+        <div class="subject-sub">三民版｜高一上</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">主選單</div>
+  <div class="nav-item active" onclick="showPage('overview')"><span class="nav-icon">🏠</span>今日總覽</div>
+  <div class="nav-item" onclick="showPage('tasks')"><span class="nav-icon">✅</span>每日任務</div>
+  <div class="nav-item" onclick="showPage('units')"><span class="nav-icon">📖</span>單元導覽</div>
+  <div class="nav-item" onclick="showPage('quiz')"><span class="nav-icon">✏️</span>開始測驗</div>
+  <div class="nav-item" onclick="showPage('wrong')"><span class="nav-icon">❌</span>錯題本</div>
+  <div class="nav-item" onclick="showPage('videos')"><span class="nav-icon">▶️</span>影片資源</div>
+
+  <div class="nav-section">報表</div>
+  <div class="nav-item" onclick="showPage('report')"><span class="nav-icon">📊</span>學習報表</div>
+  <div class="nav-item" onclick="showPage('calendar')"><span class="nav-icon">📅</span>學習日曆</div>
+
+  <div class="sidebar-footer">
+    <div class="progress-mini" id="sidebarProg">整體進度 0%</div>
+    <div class="progress-bar-sm"><div class="progress-fill" id="sidebarFill" style="width:0%"></div></div>
+  </div>
+</aside>
+
+<!-- Mobile Header -->
+<div class="mobile-header">
+  <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="mobile-title">📜 歷史</div>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- Main -->
+<main class="main">
+
+<!-- ===== 今日總覽 ===== -->
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <div class="page-title">今日<span>總覽</span></div>
+    <div class="page-desc">掌握今天的學習狀況</div>
+  </div>
+
+  <div class="today-banner">
+    <div class="today-date">
+      <div class="today-month" id="todayMonth">--月</div>
+      <div class="today-day" id="todayDay">--</div>
+      <div class="today-weekday" id="todayWeekday">---</div>
+    </div>
+    <div class="today-info">
+      <div class="today-subject" id="todaySubject">載入中...</div>
+      <div class="today-task" id="todayTask"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="ovStudyDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovCompleted">0/13</div><div class="stat-lbl">完成節數</div></div>
+    <div class="stat-item"><div class="stat-num" id="ovAvgScore">-</div><div class="stat-lbl">平均分數</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 近期未完成</div>
+    <div id="pendingList" class="task-list">
+      <div style="color:var(--text-secondary);font-size:0.85rem;text-align:center;padding:20px;">✨ 太棒了！沒有未完成的任務</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 每日任務 ===== -->
+<div class="page" id="page-tasks">
+  <div class="page-header">
+    <div class="page-title">每日<span>任務</span></div>
+    <div class="page-desc">今天要完成的學習清單</div>
+  </div>
+  <div class="card">
+    <div class="card-title">📅 本週歷史課表（週一）</div>
+    <div class="task-list" id="taskList"></div>
+  </div>
+</div>
+
+<!-- ===== 單元導覽 ===== -->
+<div class="page" id="page-units">
+  <div class="page-header">
+    <div class="page-title">單元<span>導覽</span></div>
+    <div class="page-desc">點選章節展開，選擇節次開始學習</div>
+  </div>
+  <div class="chapter-list" id="chapterList"></div>
+</div>
+
+<!-- ===== 閱讀頁面（動態） ===== -->
+<div class="page" id="page-reading">
+  <div class="reading-nav">
+    <button class="reading-back" onclick="showPage('units')">← 返回單元</button>
+    <span class="reading-chapter-label" id="readingChapterLabel"></span>
+  </div>
+  <div class="reading-title" id="readingTitle"></div>
+  <div class="reading-content" id="readingContent"></div>
+  <div class="reading-confirm" id="readingConfirm">
+    <input type="checkbox" id="readCheck" onchange="checkReadConfirm()">
+    <label for="readCheck">我已仔細閱讀以上重點整理，準備好解鎖題庫了！</label>
+  </div>
+  <button class="unlock-btn" id="unlockBtn" onclick="unlockQuiz()">🔓 解鎖題庫，開始作答！</button>
+</div>
+
+<!-- ===== 測驗選擇 ===== -->
+<div class="page" id="page-quiz">
+  <div class="page-header">
+    <div class="page-title">開始<span>測驗</span></div>
+    <div class="page-desc">選擇要測驗的章節</div>
+  </div>
+  <div class="quiz-select" id="quizSelect"></div>
+</div>
+
+<!-- ===== 測驗進行中 ===== -->
+<div class="page" id="page-quizing">
+  <div class="quiz-header">
+    <div class="quiz-info" id="quizLabel">第1題</div>
+    <div class="quiz-progress-bar"><div class="quiz-prog-fill" id="quizProgFill" style="width:0%"></div></div>
+    <div class="quiz-num" id="quizCounter">1/5</div>
+  </div>
+  <div class="question-card">
+    <div class="q-text" id="questionText"></div>
+    <div class="options" id="optionsList"></div>
+    <div class="explain-box" id="explainBox">
+      <div class="explain-title">💡 解析</div>
+      <div id="explainText"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">放棄測驗</button>
+    <button class="quiz-btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">下一題 →</button>
+  </div>
+</div>
+
+<!-- ===== 測驗結果 ===== -->
+<div class="page" id="page-result">
+  <div class="card result-card">
+    <div class="result-score" id="resultScore"></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-detail">
+      <div class="result-item"><div class="result-item-num" id="resultCorrect">0</div><div class="result-item-lbl">答對題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultTotal">0</div><div class="result-item-lbl">總題數</div></div>
+      <div class="result-item"><div class="result-item-num" id="resultPct">0%</div><div class="result-item-lbl">正確率</div></div>
+    </div>
+    <div class="btn-row" style="justify-content:center;gap:12px;">
+      <button class="quiz-btn btn-secondary" onclick="showPage('quiz')">返回測驗列表</button>
+      <button class="quiz-btn btn-primary" id="retryBtn" onclick="retryWrong()">重新作答錯題</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 錯題本 ===== -->
+<div class="page" id="page-wrong">
+  <div class="page-header">
+    <div class="page-title">錯題<span>本</span></div>
+    <div class="page-desc">複習答錯的題目</div>
+  </div>
+  <div id="wrongList"></div>
+</div>
+
+<!-- ===== 影片資源 ===== -->
+<div class="page" id="page-videos">
+  <div class="page-header">
+    <div class="page-title">影片<span>資源</span></div>
+    <div class="page-desc">配合課程的YouTube教學影片</div>
+  </div>
+  <div class="video-grid" id="videoGrid"></div>
+</div>
+
+<!-- ===== 學習報表 ===== -->
+<div class="page" id="page-report">
+  <div class="page-header">
+    <div class="page-title">學習<span>報表</span></div>
+    <div class="page-desc">追蹤整體學習狀況</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><div class="stat-num" id="rpDays">0</div><div class="stat-lbl">學習天數</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpUnits">0/13</div><div class="stat-lbl">完成節數</div></div>
+    <div class="stat-item"><div class="stat-num" id="rpScore">-</div><div class="stat-lbl">平均正確率</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📈 各章節進度</div>
+    <div class="unit-progress-list" id="reportUnitList"></div>
+  </div>
+</div>
+
+<!-- ===== 學習日曆 ===== -->
+<div class="page" id="page-calendar">
+  <div class="page-header">
+    <div class="page-title">學習<span>日曆</span></div>
+    <div class="page-desc">7/1 - 8/31 暑假衝刺計畫</div>
+  </div>
+  <div class="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="prevMonth()">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="cal-nav" onclick="nextMonth()">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.4)"></div>已學習</div>
+      <div class="legend-item"><div class="legend-dot" style="border:1px solid rgba(239,68,68,0.5)"></div>預定課程</div>
+      <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.2)"></div>今天</div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer">Designed by CHIEN, HSIAO-CHUAN｜版權所有 © 2026</div>
+</main>
+</div>
+
+<!-- 通知 -->
+<div class="notif" id="notif"></div>
+
+<script>
+// ============================================================
+// 資料庫：章節、重點整理、題庫、影片
+// ============================================================
+const CHAPTERS = [
+  {
+    id:'intro', name:'序篇：如何認識過去？誰的歷史？', icon:'🔍',
+    units:[
+      {id:'intro-1', name:'歷史學的本質與史料', type:'section'}
+    ]
+  },
+  {
+    id:'ch1', name:'第一章：臺灣最早的住民', icon:'🗿',
+    units:[
+      {id:'ch1-1', name:'第1節：臺灣的原住民族', type:'section'},
+      {id:'ch1-2', name:'第2節：與他者互動下的原住民族', type:'section'},
+      {id:'ch1-ex', name:'第一章 章末測驗', type:'exam'}
+    ]
+  },
+  {
+    id:'ch2', name:'第二章：遷徙與移動的人們', icon:'🚢',
+    units:[
+      {id:'ch2-1', name:'第1節：大航海～日治的遷徙與移動', type:'section'},
+      {id:'ch2-2', name:'第2節：戰後來台的各方移民', type:'section'},
+      {id:'ch2-ex', name:'第二章 章末測驗', type:'exam'}
+    ]
+  },
+  {
+    id:'ch3', name:'第三章：拚經濟與求生存的人們', icon:'💰',
+    units:[
+      {id:'ch3-1', name:'第1節：大航海～清治的經濟', type:'section'},
+      {id:'ch3-2', name:'第2節：日治～戰後的經濟', type:'section'},
+      {id:'ch3-ex', name:'第三章 章末測驗', type:'exam'}
+    ]
+  },
+  {
+    id:'ch4', name:'第四章：多元文化的相遇與共存', icon:'🎭',
+    units:[
+      {id:'ch4-1', name:'第1節：多元信仰與祭祀活動', type:'section'},
+      {id:'ch4-2', name:'第2節：文學與藝術', type:'section'},
+      {id:'ch4-ex', name:'第四章 章末測驗', type:'exam'}
+    ]
+  },
+  {
+    id:'ch5', name:'第五章：歷史中的臺澎金馬', icon:'🏝️',
+    units:[
+      {id:'ch5-1', name:'第1節：大航海時代～清治', type:'section'},
+      {id:'ch5-2', name:'第2節：日治～戰後', type:'section'},
+      {id:'ch5-ex', name:'第五章 章末測驗', type:'exam'}
+    ]
+  },
+  {
+    id:'ch6', name:'第六章：追求權益的聲音', icon:'✊',
+    units:[
+      {id:'ch6-1', name:'第1節：日治時期的政治、社會運動', type:'section'},
+      {id:'ch6-2', name:'第2節：戰後的政治、社會運動', type:'section'},
+      {id:'ch6-ex', name:'第六章 章末測驗', type:'exam'}
+    ]
+  }
+];
+
+// 總節數（不含章末測驗）
+const TOTAL_SECTIONS = 13;
+
+// ============================================================
+// 重點整理內容
+// ============================================================
+const READING_CONTENT = {
+  'intro-1': {
+    title:'序篇：如何認識過去？誰的歷史？',
+    chapter:'序篇',
+    content:`
+<h3>一、什麼是歷史學？</h3>
+<p>歷史學是透過<strong>史料</strong>重建過去的學科。歷史不是客觀事實的堆積，而是「人」對過去的詮釋與敘述，因此同一事件可能存在多種不同的歷史解釋。</p>
+<p>學習歷史的核心能力：<span class="key-term">批判性思考</span><span class="key-term">多元觀點</span><span class="key-term">史料辨析</span></p>
+
+<h3>二、史料的種類</h3>
+<p><strong>一手史料（原始史料）</strong>：事件發生當時或由當事人留下的紀錄。例如：日記、公文、碑文、考古遺物、照片、實物等。</p>
+<p><strong>二手史料</strong>：後人根據一手史料整理、分析、詮釋而成的著作。例如：歷史教科書、學術論文、傳記等。</p>
+<p>⚠️ 一手史料不等於絕對正確，同樣需要批判性分析。</p>
+
+<h3>三、誰的歷史？——多元史觀</h3>
+<p>傳統歷史敘事往往以<strong>統治者、主流族群、男性</strong>為中心，忽略了弱勢群體的聲音。</p>
+<p>108課綱強調關注：<span class="key-term">原住民族</span><span class="key-term">女性</span><span class="key-term">勞工</span><span class="key-term">底層民眾</span>等多元主體的歷史經驗。</p>
+<p>同一事件，從不同視角出發，會產生截然不同的歷史詮釋——這正是歷史學的魅力所在。</p>
+
+<h3>四、影響歷史詮釋的因素</h3>
+<ul>
+<li>作者的立場、價值觀、國籍、性別、時代背景</li>
+<li>可取得的史料範圍與選擇</li>
+<li>撰寫當下的政治社會脈絡</li>
+<li>史學方法與理論框架</li>
+</ul>
+
+<h3>五、歷史學習的意義</h3>
+<p>歷史學習不只是記憶事實，更是培養<strong>理解人類經驗、尊重多元差異、以史為鑑</strong>的能力，進而成為有判斷力的公民。</p>
+`
+  },
+  'ch1-1': {
+    title:'第一章第1節：臺灣的原住民族',
+    chapter:'第一章',
+    content:`
+<h3>一、南島語族</h3>
+<p>臺灣原住民族屬於<strong>南島語族（Austronesian）</strong>，是世界上分布最廣的語族之一，範圍從臺灣向南延伸至東南亞、太平洋諸島，西至馬達加斯加。</p>
+<p>重要假說：<span class="key-term">臺灣是南島語族原鄉</span>——依據語言多樣性、考古遺址、基因研究，學界推測南島語族由臺灣向外擴散。</p>
+
+<h3>二、官方認定族群</h3>
+<p>目前中華民國政府官方認定<strong>16個原住民族</strong>，包括阿美、泰雅、排灣、布農、卑南、魯凱、鄒、賽夏、雅美（達悟）、邵、噶瑪蘭、太魯閣、撒奇萊雅、賽德克、拉阿魯哇、卡那卡那富族。</p>
+
+<h3>三、平埔族群與高山族群的分類爭議</h3>
+<p>此分類源自<strong>日治時期</strong>，主要依據居住地理位置與漢化程度。</p>
+<p>爭議：此分類帶有<strong>殖民色彩</strong>，且平埔族群長期未獲官方認定，導致語言文化流失、土地與政治權利無法保障。</p>
+
+<h3>四、各族社會組織特色</h3>
+<ul>
+<li><strong>阿美族</strong>：母系社會、年齡階級制</li>
+<li><strong>排灣族、魯凱族</strong>：階級制度（頭目制）</li>
+<li><strong>泰雅族、賽德克族</strong>：紋面文化（象徵成年與勇武）</li>
+<li><strong>達悟族（雅美族）</strong>：海洋文化、拼板舟</li>
+</ul>
+
+<h3>五、信仰與文化特色</h3>
+<p>多數原住民族擁有<strong>泛靈信仰</strong>與祖靈崇拜，豐年祭、小米祭等歲時祭儀是族群文化的核心。各族擁有獨特的口述傳統、音樂、工藝與服飾。</p>
+`
+  },
+  'ch1-2': {
+    title:'第一章第2節：與他者互動下的原住民族',
+    chapter:'第一章',
+    content:`
+<h3>一、荷蘭時期（1624-1662）</h3>
+<p>荷蘭人透過<strong>地方會議（Landdag）</strong>統治原住民各社，要求頭目集會傳達政令。派遣傳教士推廣基督教，創制羅馬字拼音系統（<span class="key-term">新港文書</span>），用於記錄平埔族語言。</p>
+
+<h3>二、清帝國時期（1683-1895）</h3>
+<p><strong>番界政策</strong>：劃定「番界」隔離漢人與原住民，但漢人不斷越界開墾，番界形同虛設。</p>
+<p>結果：平埔族群大量<strong>土地流失</strong>，加速漢化，語言文化逐漸消失。</p>
+
+<h3>三、日治時期（1895-1945）</h3>
+<p><strong>理蕃政策</strong>：前期以武力鎮壓為主，後期採「以夷制夷」與同化並行。</p>
+<p><strong>霧社事件（1930）</strong>：賽德克族莫那·魯道率族人起義，抗議日本高壓統治、強制勞役與文化壓迫。此後日本調整理蕃政策，改以懷柔為主。</p>
+
+<h3>四、戰後原住民族運動</h3>
+<p>1945年後，原住民族面臨進一步的文化流失危機（漢語教育、土地侵佔）。</p>
+<p>1980年代起展開<strong>原住民族運動</strong>：</p>
+<ul>
+<li><strong>正名運動</strong>：由「山胞」正名為「原住民」（1994），再確立「原住民族」（1997入憲）</li>
+<li><strong>還我土地運動</strong>：爭取傳統領域土地權</li>
+<li>語言復振、自治權爭取</li>
+</ul>
+`
+  },
+  'ch2-1': {
+    title:'第二章第1節：大航海～日治的遷徙與移動',
+    chapter:'第二章',
+    content:`
+<h3>一、荷蘭時期漢人移入</h3>
+<p>荷蘭東印度公司為開發臺灣，<strong>主動招募</strong>中國東南沿海（閩南、粵東）漢人來臺。漢人主要從事農耕（種植甘蔗、稻米）與捕鹿，成為重要勞動力。</p>
+
+<h3>二、清代移民潮與渡臺禁令</h3>
+<p>清代雖有「渡臺禁令」（需官方許可、禁止攜眷、部分限制粵籍），但閩粵移民仍大量偷渡來臺。</p>
+<p>社會現象：<span class="key-term">羅漢腳</span>（男多女少的單身男性遊民）、<span class="key-term">分類械鬥</span>（漳泉械鬥、閩粵械鬥）。</p>
+<p>移民形成兩大漢人族群：<strong>閩南人（約70%）</strong>與<strong>客家人（約15%）</strong>。</p>
+
+<h3>三、分類械鬥</h3>
+<p>清代臺灣不同祖籍群體間的武裝衝突，主因是爭奪土地、水源與商業利益，加上語言文化差異激化矛盾。類型：</p>
+<ul>
+<li>漳泉械鬥（漳州人 vs 泉州人）</li>
+<li>閩粵械鬥（閩南人 vs 客家人）</li>
+</ul>
+
+<h3>四、日治時期人口移動</h3>
+<p>日本統治後，日本人以統治階層身分來臺（官員、教師、企業主），享有法律特權，與臺灣人存在明顯的殖民等級差異。部分臺灣菁英赴日留學。</p>
+`
+  },
+  'ch2-2': {
+    title:'第二章第2節：戰後來台的各方移民',
+    chapter:'第二章',
+    content:`
+<h3>一、外省人與眷村文化</h3>
+<p>1949年國共內戰失利，約<strong>120萬</strong>軍民隨國民政府遷臺，形成「外省人」族群，來自大陸各省，語言文化背景多元。</p>
+<p><strong>眷村</strong>：政府安置軍眷所建社區，融合各地方言、飲食、文化，形成獨特的「大雜院」文化，是外省族群的集體記憶。</p>
+
+<h3>二、日本人遣返（灣生）</h3>
+<p>1945年日本戰敗後，在臺日本人（包括在臺出生的「灣生」）被遣返日本，約50萬人離開臺灣。</p>
+
+<h3>三、外籍移工的引進</h3>
+<p>1980年代臺灣經濟發展，本地勞動力不足（特別是3K產業：骯髒Dirty、危險Dangerous、辛苦Difficult）。</p>
+<p>自<strong>1989年</strong>起開放引進外籍勞工，主要來自東南亞（印尼、越南、菲律賓、泰國）。</p>
+
+<h3>四、新住民</h3>
+<p>透過跨國婚姻來臺的配偶，多來自中國大陸、東南亞等地，形成「新住民」群體。</p>
+<p>面臨挑戰：語言障礙、文化適應、社會偏見、子女教育等。</p>
+<p>當代臺灣四大族群：<span class="key-term">閩南人</span>、<span class="key-term">客家人</span>、<span class="key-term">外省人</span>、<span class="key-term">原住民族</span>，加上新住民共同構成多元社會。</p>
+`
+  },
+  'ch3-1': {
+    title:'第三章第1節：大航海～清治的經濟',
+    chapter:'第三章',
+    content:`
+<h3>一、荷蘭時期（1624-1662）</h3>
+<p>荷蘭以臺灣為<strong>東亞貿易轉口站</strong>，主要出口：<span class="key-term">鹿皮</span>（銷日本）、<span class="key-term">蔗糖</span>（銷日本、波斯）、稻米。引進漢人農業技術，奠定農業基礎。</p>
+
+<h3>二、鄭氏時期（1662-1683）</h3>
+<p>推行<strong>屯田制度</strong>，軍民開墾土地，自給自足。持續發展對外貿易（尤其對日），以維持反清復明的財源。</p>
+
+<h3>三、清代前期經濟格局</h3>
+<p><strong>北米南糖</strong>：北部（彰化以北）種植稻米，南部（嘉南平原）種植甘蔗。</p>
+<p><span class="key-term">郊商</span>：臺灣與福建之間的商業組織，負責兩岸貿易。</p>
+
+<h3>四、開港通商（1860年）</h3>
+<p>依《天津條約》開放：<strong>淡水、安平（臺南）、打狗（高雄）、雞籠（基隆）</strong>四港。</p>
+<p>三大出口品：<span class="key-term">茶葉</span>、<span class="key-term">蔗糖</span>、<span class="key-term">樟腦</span></p>
+<p>影響：北部因茶葉貿易崛起，打破「南重北輕」格局；外商洋行進入；臺灣與世界市場接軌。</p>
+
+<h3>五、清末重要人物</h3>
+<p>劉銘傳（1885年首任臺灣巡撫）：推動鐵路、電報、新式教育等現代化建設。</p>
+`
+  },
+  'ch3-2': {
+    title:'第三章第2節：日治～戰後的經濟',
+    chapter:'第三章',
+    content:`
+<h3>一、日治時期殖民經濟</h3>
+<p>政策：「<strong>農業臺灣、工業日本</strong>」——臺灣作為農產品供應地，工業產品由日本生產。</p>
+<p>主要發展：糖業（新式糖廠取代舊式糖廍）、米作改良（蓬萊米）。</p>
+<p>重要建設：<span class="key-term">縱貫鐵路</span>（1908）、<span class="key-term">嘉南大圳</span>（八田與一設計，1930）、高雄港與基隆港擴建、土地調查與戶籍制度。</p>
+<p>後期（1930s）因戰爭需要，推動<strong>工業化</strong>（軍需工業）。</p>
+
+<h3>二、戰後土地改革（三階段）</h3>
+<ol style="padding-left:18px;margin-bottom:12px;">
+<li><strong>三七五減租</strong>（1949）：限制地租不得超過年收穫量37.5%</li>
+<li><strong>公地放領</strong>（1951）：政府將公有土地以低價賣給農民</li>
+<li><strong>耕者有其田</strong>（1953）：徵收地主超額土地放領佃農，地主以四大公司股票補償</li>
+</ol>
+
+<h3>三、戰後經濟發展四階段</h3>
+<ul>
+<li><strong>進口替代</strong>（1950s）：發展民生工業，減少進口依賴</li>
+<li><strong>出口擴張</strong>（1960-70s）：設立加工出口區（高雄），發展勞力密集出口工業</li>
+<li><strong>產業升級</strong>（1980s）：發展科技產業，設立新竹科學工業園區（1980）</li>
+<li><strong>知識經濟</strong>（1990s起）：半導體、電子業稱霸全球（台積電等）</li>
+</ul>
+<p>稱為：<span class="key-term">臺灣經濟奇蹟</span></p>
+`
+  },
+  'ch4-1': {
+    title:'第四章第1節：多元信仰與祭祀活動',
+    chapter:'第四章',
+    content:`
+<h3>一、原住民族信仰</h3>
+<p><strong>泛靈信仰</strong>與<strong>祖靈崇拜</strong>是原住民族宗教的核心。各族透過豐年祭、小米祭等儀式維繫與祖靈、自然的關係。</p>
+
+<h3>二、漢人民間信仰</h3>
+<p>漢人移民帶來多元神明信仰：</p>
+<ul>
+<li><strong>媽祖</strong>：海神，早期渡海守護神，後擴展為全能神明</li>
+<li><strong>王爺</strong>：由瘟神轉為保境安民神，王船祭為重要儀式</li>
+<li><strong>土地公（福德正神）</strong>：地方守護神，農業社會最普遍的信仰</li>
+<li><strong>關聖帝君、觀音菩薩</strong>等佛道混融</li>
+</ul>
+
+<h3>三、西方宗教傳入</h3>
+<p><strong>荷蘭時期</strong>：基督新教傳入，以羅馬字拼音記錄原住民語言。</p>
+<p><strong>清代</strong>：天主教與基督教由西方傳教士再度傳入，在原住民族與平地社會各有發展。</p>
+
+<h3>四、日治時期的寺廟整理運動</h3>
+<p>皇民化運動（1937年後）的一環：推行<strong>神道教</strong>，強制合併或拆除漢人廟宇，焚毀神像，企圖消滅傳統信仰。但民間信仰仍以地下方式延續。</p>
+
+<h3>五、臺灣宗教的特色：混融性</h3>
+<p>臺灣宗教的最大特色是高度的<span class="key-term">混融性（Syncretism）</span>：同一廟宇供奉佛道儒不同神明、民眾同時參與多種宗教活動、不同信仰和平共存、宗教界線模糊。</p>
+`
+  },
+  'ch4-2': {
+    title:'第四章第2節：文學與藝術',
+    chapter:'第四章',
+    content:`
+<h3>一、清代文學</h3>
+<p>以<strong>古典漢文學</strong>為主，詩社林立。代表：沈光文（臺灣文學之祖）。</p>
+
+<h3>二、日治時期新文學運動</h3>
+<p>1920年代起，受五四運動影響，知識分子推動<strong>新文學運動</strong>：以白話文取代文言文，書寫臺灣社會現實，喚醒民眾意識。</p>
+<p>代表人物：<span class="key-term">賴和</span>（臺灣新文學之父）、楊逵、龍瑛宗等。</p>
+
+<h3>三、日治美術發展</h3>
+<p>西洋繪畫技法引入臺灣，1927年舉辦第一屆<strong>臺灣美術展覽會（臺展）</strong>。</p>
+<p><span class="key-term">臺展三少年</span>：林玉山、陳進、郭雪湖（首屆入選的三位青年畫家）。</p>
+<p><span class="key-term">陳澄波</span>：臺灣首位入選日本帝展的西洋畫家（1926），後在二二八事件中遇難。</p>
+
+<h3>四、戰後文學發展</h3>
+<p>初期以<strong>反共文學</strong>與<strong>懷鄉文學</strong>（外省作家）為主流。</p>
+<p>1970年代<strong>鄉土文學論戰</strong>：爭議「文學應書寫什麼」——鄉土派主張關注臺灣底層現實，批評派指其左傾。論戰結果推動了文學的本土化。</p>
+<p>解嚴後：女性文學、原住民文學、族群文學等多元聲音蓬勃發展。</p>
+`
+  },
+  'ch5-1': {
+    title:'第五章第1節：大航海時代～清治',
+    chapter:'第五章',
+    content:`
+<h3>一、荷西時期（1624-1662）</h3>
+<p><strong>荷蘭</strong>（1624）：占據臺灣南部，建熱蘭遮城（今安平古堡），以商業利益為目的，將臺灣納入東亞貿易網絡。</p>
+<p><strong>西班牙</strong>（1626-1642）：占據臺灣北部（雞籠、淡水），後被荷蘭驅逐。</p>
+
+<h3>二、鄭氏時期（1662-1683）</h3>
+<p>鄭成功驅逐荷蘭人，建立<strong>東寧王國</strong>（明鄭政權），以「反清復明」為號召，是臺灣第一個漢人政權。</p>
+<p>制度：採明朝官制，設承天府（今臺南），推行屯田制。</p>
+<p>1683年，施琅率清軍渡海，鄭克塽降清，明鄭覆亡。</p>
+
+<h3>三、清治前期（1683-1874）：消極治臺</h3>
+<p>清廷視臺灣為「化外之地」，以最低限度管理，擔心臺灣成為反清基地。</p>
+<p>1684年：設臺灣府，隸屬福建省，採「一府三縣」行政體系。</p>
+
+<h3>四、清治後期（1874-1895）：積極建設</h3>
+<p><strong>牡丹社事件（1874）</strong>：日本以琉球漂民被殺為由出兵臺灣，暴露清廷控制力不足，促使清廷轉為積極治臺。</p>
+<p><strong>沈葆楨</strong>：巡臺大臣，推動開山撫番、廢渡臺禁令。</p>
+<p><strong>1885年建省</strong>：臺灣正式建省，首任巡撫<span class="key-term">劉銘傳</span>推動現代化（鐵路、電報、新式學校）。</p>
+<p>1895年《馬關條約》：清廷割讓臺灣予日本。</p>
+`
+  },
+  'ch5-2': {
+    title:'第五章第2節：日治～戰後',
+    chapter:'第五章',
+    content:`
+<h3>一、日治時期統治體制（1895-1945）</h3>
+<p><strong>臺灣總督</strong>：擁有行政、立法、司法、軍事大權，可發布「律令」，號稱「土皇帝」。</p>
+<p>統治策略演變：</p>
+<ul>
+<li>前期（武官總督）：高壓鎮壓，如1915年噍吧哖事件</li>
+<li>中期（文官總督）：相對寬鬆，文化啟蒙運動興起</li>
+<li>後期：皇民化運動，強制同化</li>
+</ul>
+<p>現代制度引入：戶籍制度、警察制度（<span class="key-term">保甲制度</span>）、現代法律、公共衛生、公學校教育。</p>
+
+<h3>二、戰後接收與二二八事件</h3>
+<p>1945年日本戰敗，中華民國政府接收臺灣。</p>
+<p><strong>二二八事件（1947）</strong>：導火線為緝菸血案。根本原因：貪腐官員、經濟崩潰、省籍矛盾。大批臺灣菁英遇難，影響深遠。</p>
+
+<h3>三、戒嚴體制（1949-1987）</h3>
+<p>1949年起戒嚴，長達<strong>38年</strong>（全球最長戒嚴紀錄之一）。</p>
+<p>特徵：限制集會結社、言論審查、禁止組黨、<span class="key-term">白色恐怖</span>（以肅清匪諜名義迫害異議人士）。</p>
+
+<h3>四、民主轉型里程碑</h3>
+<ul>
+<li>1987：解嚴</li>
+<li>1991：廢除動員戡亂時期臨時條款</li>
+<li>1992：國會全面改選</li>
+<li>1996：首次總統直選</li>
+<li>2000：首次政黨輪替</li>
+</ul>
+`
+  },
+  'ch6-1': {
+    title:'第六章第1節：日治時期的政治、社會運動',
+    chapter:'第六章',
+    content:`
+<h3>一、武裝抗日時期</h3>
+<p>1895年乙未抗日：臺灣民主國短暫抵抗後瓦解，各地武裝抵抗持續。</p>
+<p><strong>噍吧哖事件（1915，西來庵事件）</strong>：余清芳領導的武裝起義，是日治時期規模最大的武裝抗日行動，失敗後臺灣人轉向非武裝抗爭。</p>
+
+<h3>二、非武裝政治運動</h3>
+<p><strong>臺灣文化協會（1921）</strong>：蔣渭水等人創立，推動文化啟蒙（講演會、讀報社、電影），喚醒臺灣人意識。</p>
+<p><strong>臺灣議會設置請願運動（1921-1934）</strong>：由林獻堂領導，歷時14年、共請願15次，要求設立臺灣議會給予臺灣人參政權。雖未成功，但喚醒政治意識。</p>
+<p><strong>臺灣民眾黨（1927）</strong>：蔣渭水創立，是臺灣第一個合法的政治組織，後被日本當局解散。</p>
+
+<h3>三、農工運動</h3>
+<p><strong>臺灣農民組合（1926）</strong>：反對製糖會社強制收購甘蔗、壓低蔗價的剝削行為，訴求合理蔗價與改善農民生活。</p>
+<p>勞工運動：爭取勞動條件改善，但在殖民壓制下受到嚴格限制。</p>
+
+<h3>四、意義</h3>
+<p>日治時期的社會運動展現了臺灣人爭取自治與平等的意識，培育了後來民主運動的種子，並在思想上連結了世界反殖民浪潮。</p>
+`
+  },
+  'ch6-2': {
+    title:'第六章第2節：戰後的政治、社會運動',
+    chapter:'第六章',
+    content:`
+<h3>一、二二八事件（1947）</h3>
+<p><strong>導火線</strong>：1947年2月27日，專賣局人員緝私煙時誤傷民眾，引發衝突。</p>
+<p><strong>根本原因</strong>：戰後政府貪腐、通貨膨脹、省籍矛盾（本省人vs外省人）、政治參與受限。</p>
+<p>影響：大批臺灣菁英（醫師、律師、知識分子）遇難，留下深刻族群創傷，直至1990年代才逐步獲得平反。</p>
+
+<h3>二、白色恐怖時期</h3>
+<p>1950年代起，政府以《懲治叛亂條例》、《戡亂時期檢肅匪諜條例》等，大規模逮捕、審判、處決被指控為「匪諜」的人士，造成社會長期恐懼與沉默。</p>
+
+<h3>三、黨外運動</h3>
+<p>戒嚴時期，無法合法組黨的反對人士以「黨外」身分參選、發行政論雜誌（如《自由中國》、《美麗島》雜誌），挑戰國民黨一黨統治。</p>
+
+<h3>四、美麗島事件（1979）</h3>
+<p>黨外人士在高雄舉辦國際人權日遊行，遭鎮壓，施明德、呂秀蓮等人被捕。軍法審判中，<strong>辯護律師群</strong>（陳水扁、謝長廷等）日後成為民主運動核心領袖。</p>
+<p>意義：加速民主化進程，引發國際關注。</p>
+
+<h3>五、解嚴後的社會運動</h3>
+<p>1987年解嚴後，各類社會運動蓬勃發展：</p>
+<ul>
+<li>環保運動（反核、反污染）</li>
+<li>勞工運動（爭取勞動權益）</li>
+<li>婦女運動（性別平等）</li>
+<li>原住民族運動（正名、土地權）</li>
+<li><span class="key-term">野百合學運（1990）</span>：學生要求廢除萬年國會、直選總統</li>
+</ul>
+`
+  }
+};
+
+// ============================================================
+// 題庫
+// ============================================================
+const QUIZ_BANK = {
+  'intro-1': [
+    {q:'下列哪項屬於「一手史料」？',opts:['歷史教科書','學術論文','古代帝王的親筆日記','近代學者撰寫的傳記'],ans:2,exp:'一手史料是事件發生當時或由當事人留下的紀錄。帝王親筆日記屬當事人紀錄，其餘為後人整理的二手史料。'},
+    {q:'108課綱強調「誰的歷史？」主要目的是什麼？',opts:['強調統治者的功績','培養多元觀點，關注弱勢群體的聲音','讓學生背誦更多歷史事件','減少歷史課的學習內容'],ans:1,exp:'108課綱反思傳統以統治者為中心的歷史敘事，強調關注原住民族、女性等弱勢群體的歷史經驗。'},
+    {q:'影響歷史詮釋的因素，下列何者正確？',opts:['歷史詮釋是客觀的，不受任何因素影響','史料越多，歷史詮釋就越一致','作者的立場、時代背景與價值觀都會影響歷史詮釋','只有政治立場會影響歷史詮釋'],ans:2,exp:'歷史詮釋受到多種因素影響，包括作者的立場、價值觀、時代背景、可取得的史料等，因此同一事件可能有不同詮釋。'},
+    {q:'下列關於「二手史料」的描述，何者正確？',opts:['二手史料一定比一手史料不可靠','二手史料是後人根據一手史料整理分析而成','歷史教科書屬於一手史料','二手史料不能用於歷史研究'],ans:1,exp:'二手史料是後人根據一手史料加以整理、分析而成，如歷史教科書、學術論文。二手史料與一手史料各有其研究價值。'},
+    {q:'歷史學習最重要的核心能力是？',opts:['記憶大量歷史年代','批判性思考與多元觀點','只相信官方說法','避免質疑歷史事件'],ans:1,exp:'歷史學習的核心在於培養批判性思考與多元觀點，能分析史料、理解不同詮釋，而非單純記憶事實。'}
+  ],
+  'ch1-1': [
+    {q:'臺灣原住民族屬於哪一語族？',opts:['阿爾泰語族','印歐語族','南島語族','漢藏語族'],ans:2,exp:'臺灣原住民族屬於南島語族（Austronesian），是世界上分布最廣的語族之一。'},
+    {q:'目前中華民國政府官方認定的原住民族有幾族？',opts:['12族','14族','16族','18族'],ans:2,exp:'截至目前共認定16個原住民族。'},
+    {q:'學界提出「臺灣是南島語族原鄉」的主要論據，不包括下列哪項？',opts:['臺灣南島語言多樣性最高','臺灣有最早的南島語族考古遺址','臺灣原住民族人口最多','基因研究支持由臺灣向外擴散'],ans:2,exp:'「南島語族原鄉」假說的論據主要來自語言多樣性、考古遺址與基因研究，而非人口數量。'},
+    {q:'阿美族的社會組織特色為何？',opts:['父系社會、頭目制','母系社會、年齡階級制','平等社會、無階級','父系社會、紋面文化'],ans:1,exp:'阿美族是母系社會，以年齡階級制度著稱，土地財產由女性繼承。'},
+    {q:'「平埔族群」與「高山族群」的分類源自何時？',opts:['清代','荷蘭時期','日治時期','戰後'],ans:2,exp:'此分類源自日治時期，主要依據居住地理位置（平地或山區）及漢化程度，帶有殖民色彩。'}
+  ],
+  'ch1-2': [
+    {q:'荷蘭時期用來統治原住民各社的制度稱為什麼？',opts:['理蕃政策','地方會議（Landdag）','番界制度','保甲制度'],ans:1,exp:'荷蘭人透過「地方會議（Landdag）」制度，召集各社頭目集會傳達政令，是荷蘭統治原住民的主要機制。'},
+    {q:'清代「番界」政策的主要目的為何？',opts:['促進漢人與原住民通婚','鼓勵原住民漢化','隔離漢人與原住民，避免衝突','開放原住民土地供漢人開墾'],ans:2,exp:'番界政策的目的是隔離漢人與原住民，避免衝突並減少治理成本，但實際效果有限。'},
+    {q:'霧社事件（1930年）的領導人是誰？',opts:['余清芳','林獻堂','莫那·魯道','蔣渭水'],ans:2,exp:'賽德克族頭目莫那·魯道率族人起義，抗議日本殖民統治的高壓、強制勞役與文化壓迫。'},
+    {q:'戰後原住民族「正名運動」的訴求為何？',opts:['將「山胞」改稱「原住民族」','爭取武裝自衛權','回復荷蘭時期的土地','廢除16族分類'],ans:0,exp:'正名運動訴求將官方稱謂由帶有歧視意味的「山胞」改為「原住民」，1994年正式改稱，1997年「原住民族」入憲。'},
+    {q:'日治時期「理蕃政策」的主要內容為何？',opts:['鼓勵原住民族獨立建國','以武力鎮壓為主，後期加入同化政策','完全尊重原住民族文化自治','允許原住民族自由選擇信仰'],ans:1,exp:'日治時期理蕃政策前期以武力鎮壓為主，如霧社事件；後期採懷柔同化，要求原住民族說日語、改日式名字。'}
+  ],
+  'ch2-1': [
+    {q:'清代渡臺禁令造成的社會現象是？',opts:['女多男少','大量日本人來臺','羅漢腳（男多女少的單身男性）','原住民族人口減少'],ans:2,exp:'渡臺禁令禁止攜眷，造成臺灣男多女少，大量無家可歸的單身男性遊民，被稱為「羅漢腳」。'},
+    {q:'清代臺灣「分類械鬥」的主要類型，下列何者錯誤？',opts:['漳泉械鬥','閩粵械鬥','日臺械鬥','頂下郊拚'],ans:2,exp:'分類械鬥是漢人不同祖籍群體間的衝突，包括漳泉械鬥（漳州人vs泉州人）、閩粵械鬥（閩南人vs客家人）等，沒有「日臺械鬥」。'},
+    {q:'荷蘭東印度公司招募漢人來臺的主要目的是？',opts:['傳播基督教','補充軍事兵源','提供農業勞動力開墾土地','教導原住民族漢語'],ans:2,exp:'荷蘭人人力不足，需要漢人農業勞動力來開墾土地、種植甘蔗等經濟作物，以獲取商業利潤。'},
+    {q:'清代移民中，哪兩大族群構成漢人移民的主體？',opts:['漳州人與泉州人','閩南人與客家人','廣東人與北京人','福建人與浙江人'],ans:1,exp:'清代移民主要來自閩南（福建南部）和粵東（廣東東部），形成閩南人（約70%）與客家人（約15%）兩大漢人族群。'},
+    {q:'日治時期日本人在臺灣社會中扮演什麼角色？',opts:['底層勞工','統治階層，享有法律與社會特權','與臺灣人完全平等','被限制在特定地區居住'],ans:1,exp:'日本人在臺灣屬統治階層，擔任官僚、教師、企業主等，享有法律與社會地位上的優勢，與臺灣人存在明顯的殖民等級差異。'}
+  ],
+  'ch2-2': [
+    {q:'1949年隨國民政府遷臺的人口約有多少？',opts:['50萬','80萬','120萬','200萬'],ans:2,exp:'1949年國共內戰後，約120萬軍民隨國民政府遷臺，形成「外省人」族群。'},
+    {q:'「眷村」文化的主要特色是？',opts:['以閩南文化為主','融合大陸各省文化，形成獨特的大雜院文化','只有軍人可以居住','完全保留原鄉文化，不與臺灣融合'],ans:1,exp:'眷村融合各地方言、飲食與生活習慣，形成獨特的「大雜院」文化，是外省族群的集體記憶。'},
+    {q:'臺灣自哪一年起開放引進外籍勞工？',opts:['1975年','1980年','1989年','1995年'],ans:2,exp:'臺灣自1989年起正式開放引進外籍勞工，主要來自東南亞，填補3K產業的勞動力缺口。'},
+    {q:'當代臺灣「四大族群」不包括下列哪項？',opts:['閩南人','外省人','新住民','客家人'],ans:2,exp:'傳統四大族群為：閩南人、客家人、外省人、原住民族。新住民是近代因跨國婚姻形成的新群體，通常另外列計。'},
+    {q:'「新住民」主要是指哪類群體？',opts:['日治時期來臺的日本人後代','透過跨國婚姻來臺的配偶','1949年隨政府遷臺的外省人','持工作簽證的外籍移工'],ans:1,exp:'新住民主要指透過跨國婚姻來臺的配偶，多來自中國大陸、東南亞等地，與外籍移工性質不同。'}
+  ],
+  'ch3-1': [
+    {q:'荷蘭時期臺灣最主要的出口商品是？',opts:['茶葉與樟腦','鹿皮與蔗糖','稻米與番薯','絲綢與瓷器'],ans:1,exp:'荷蘭時期臺灣主要出口鹿皮（銷日本）與蔗糖（銷日本、波斯），荷蘭人將臺灣納入東亞貿易網絡。'},
+    {q:'清代臺灣「北米南糖」的意思是？',opts:['北部進口米，南部進口糖','北部種米，南部種甘蔗製糖','北部出口米，南部出口糖到日本','北部米比較貴，南部糖比較貴'],ans:1,exp:'北米南糖指清代北部（彰化以北）以種植稻米為主，南部（嘉南平原）以種植甘蔗製糖為主，形成南北不同的農業型態。'},
+    {q:'1860年臺灣開港通商開放了幾個港口？',opts:['2個','3個','4個','5個'],ans:2,exp:'開放淡水、安平（臺南）、打狗（高雄）、雞籠（基隆）共4個港口。'},
+    {q:'開港後臺灣的「三大出口品」是？',opts:['米、糖、鹿皮','茶葉、蔗糖、樟腦','絲綢、瓷器、茶葉','木材、稻米、蔗糖'],ans:1,exp:'開港通商後，茶葉、蔗糖、樟腦成為臺灣三大出口品，臺灣經濟與世界市場接軌。'},
+    {q:'臺灣1885年建省後的首任巡撫是誰？',opts:['沈葆楨','丁日昌','劉銘傳','岑毓英'],ans:2,exp:'劉銘傳是臺灣建省後的首任巡撫，積極推動現代化建設，包括鐵路、電報、新式學校等。'}
+  ],
+  'ch3-2': [
+    {q:'日治時期「農業臺灣、工業日本」政策的主要意涵是？',opts:['臺灣發展工業，日本維持農業','臺灣作為農產品供應地，工業品由日本生產','臺灣與日本共同發展農工業','日本人在臺從事農業，臺灣人在日本從事工業'],ans:1,exp:'此政策將臺灣定位為農產品（米、糖）的供應地，工業產品則由日本本土生產，形成殖民地式的經濟分工。'},
+    {q:'嘉南大圳的設計者是誰？',opts:['劉銘傳','後藤新平','八田與一','兒玉源太郎'],ans:2,exp:'嘉南大圳由日本工程師八田與一設計，1930年竣工，使嘉南平原成為臺灣重要糧倉。'},
+    {q:'戰後土地改革的第一步驟是？',opts:['耕者有其田','公地放領','三七五減租','農業集體化'],ans:2,exp:'戰後土地改革三階段：三七五減租（1949）→公地放領（1951）→耕者有其田（1953）。'},
+    {q:'臺灣戰後「出口擴張」時期的代表性政策是？',opts:['設立新竹科學工業園區','設立加工出口區','推行土地改革','發展半導體產業'],ans:1,exp:'1960-70年代出口擴張時期，政府設立加工出口區（高雄）引進外資，發展勞力密集的出口製造業。'},
+    {q:'「臺灣經濟奇蹟」不包括下列哪個發展階段？',opts:['進口替代','出口擴張','農業集體化','知識經濟'],ans:2,exp:'農業集體化是中國大陸的政策，臺灣並未採行。臺灣的經濟發展歷程包括：進口替代、出口擴張、產業升級、知識經濟。'}
+  ],
+  'ch4-1': [
+    {q:'媽祖信仰在臺灣特別興盛的最主要原因是？',opts:['媽祖是臺灣本土神明','早期渡海移民需要海神保佑','清朝政府強制推行','媽祖廟建造成本低廉'],ans:1,exp:'媽祖是海神，早期漢人移民需渡過危險的臺灣海峽，需要海上守護神。渡臺成功後建廟酬謝，媽祖信仰因此在臺灣廣泛流傳。'},
+    {q:'日治時期「寺廟整理運動」發生在哪個政策脈絡下？',opts:['理蕃政策','渡臺禁令','皇民化運動','地方自治運動'],ans:2,exp:'寺廟整理運動是1937年後皇民化運動的一環，日本政府強制推行神道教，要求拆除漢人廟宇、焚毀神像。'},
+    {q:'臺灣宗教的最大特色「混融性」是指？',opts:['只信奉一種宗教','不同宗教信仰和平共存，界線模糊','宗教受到嚴格管制','外來宗教完全取代本土信仰'],ans:1,exp:'臺灣宗教的混融性（Syncretism）表現在同一廟宇供奉多種神明、民眾參與不同宗教活動、佛道儒民間信仰共存等。'},
+    {q:'下列哪位不是漢人民間信仰中常見的神明？',opts:['媽祖','土地公','伊斯蘭的阿拉','關聖帝君'],ans:2,exp:'阿拉是伊斯蘭教的神，不屬於臺灣漢人民間信仰體系。媽祖、土地公、關聖帝君都是臺灣漢人常見的信仰對象。'},
+    {q:'荷蘭時期基督教傳入臺灣，最主要傳播對象是？',opts:['在臺日本商人','閩南漢人移民','臺灣原住民族','清朝官員'],ans:2,exp:'荷蘭傳教士主要向臺灣原住民族傳播基督教，並創制羅馬字拼音（新港文書）記錄原住民語言。'}
+  ],
+  'ch4-2': [
+    {q:'被稱為「臺灣新文學之父」的作家是？',opts:['沈光文','賴和','楊逵','龍瑛宗'],ans:1,exp:'賴和是日治時期臺灣新文學運動的代表人物，以白話文書寫臺灣社會現實，被尊稱為「臺灣新文學之父」。'},
+    {q:'「臺展三少年」是指哪三位藝術家？',opts:['陳澄波、廖繼春、顏水龍','林玉山、陳進、郭雪湖','李梅樹、楊三郎、洪瑞麟','賴和、楊逵、龍瑛宗'],ans:1,exp:'臺展三少年指1927年第一屆臺灣美術展覽會入選的三位青年畫家：林玉山、陳進、郭雪湖。'},
+    {q:'1970年代「鄉土文學論戰」的核心爭議是？',opts:['文學應使用文言文還是白話文','文學應書寫臺灣本土現實還是追求純藝術','文學應使用中文還是日文','文學應反映政府立場還是民間聲音'],ans:1,exp:'鄉土文學論戰的核心在於：文學應關注臺灣底層人民的生活現實（鄉土派），還是追求純粹的藝術表達；此論戰推動了文學的本土化。'},
+    {q:'陳澄波的歷史意義是？',opts:['第一位獲得臺展首獎的畫家','首位入選日本帝展的臺灣西洋畫家','創立臺灣美術展覽會的藝術家','設計臺灣第一個官方美術館的建築師'],ans:1,exp:'陳澄波在1926年入選日本帝展，是臺灣第一位入選帝展的西洋畫家，後在二二八事件中遇難，其作品長期受到壓制。'},
+    {q:'日治時期新文學運動的主要主張是？',opts:['恢復文言文傳統','以白話文書寫臺灣社會現實','以日文創作','回歸中國古典文學'],ans:1,exp:'日治時期新文學運動受五四運動影響，主張以白話文取代文言文，真實反映臺灣社會現實，喚醒民眾意識。'}
+  ],
+  'ch5-1': [
+    {q:'西班牙人佔領臺灣的時間是？',opts:['1624-1662','1626-1642','1895-1945','1683-1895'],ans:1,exp:'西班牙人1626年占領臺灣北部（雞籠、淡水），1642年被荷蘭人驅逐，在臺時間約16年。'},
+    {q:'「東寧王國」是哪個政權？',opts:['荷蘭東印度公司','鄭氏政權（明鄭）','清朝臺灣省','臺灣民主國'],ans:1,exp:'鄭成功驅逐荷蘭人後建立鄭氏政權，史稱「東寧王國」或「明鄭」，以反清復明為號召，是臺灣第一個漢人政權。'},
+    {q:'「牡丹社事件」對清廷治臺政策有何影響？',opts:['清廷決定放棄臺灣','促使清廷轉為積極治臺','清廷與日本簽訂合作條約','清廷開始引進外國傳教士'],ans:1,exp:'1874年日本出兵臺灣，暴露清廷治臺能力不足。此後清廷轉為積極治理，派沈葆楨、劉銘傳來臺，最終在1885年建省。'},
+    {q:'荷蘭東印度公司占領臺灣的主要目的是？',opts:['傳播基督教','作為東亞貿易的轉口站','開採臺灣的礦產資源','建立永久殖民地'],ans:1,exp:'荷蘭東印度公司以商業利益為主要目的，將臺灣作為連結中國、日本與東南亞貿易網絡的轉口站。'},
+    {q:'清廷初期對臺灣採消極治理的原因，下列何者錯誤？',opts:['認為臺灣是化外之地','治理成本高收益低','擔心臺灣成為反清基地','臺灣距離大陸太近，不需特別管理'],ans:3,exp:'清廷消極治臺的原因包括：認為臺灣是化外之地、治理成本高、擔心成為反清基地。距離遠（隔臺灣海峽）反而是治理困難的因素之一，而非近。'}
+  ],
+  'ch5-2': [
+    {q:'日治時期「保甲制度」的功能是？',opts:['協助農業生產','輔助警察進行地方社會控制','管理學校教育','負責宗教事務'],ans:1,exp:'保甲制度是日治時期輔助警察維持地方秩序的機制，以連坐責任要求鄰里互相監督，是殖民統治的重要工具。'},
+    {q:'臺灣戒嚴從哪一年開始，持續多久？',opts:['1945年，持續20年','1947年，持續30年','1949年，持續38年','1950年，持續40年'],ans:2,exp:'臺灣戒嚴自1949年起，至1987年解除，長達38年，是全球持續最久的戒嚴紀錄之一。'},
+    {q:'「白色恐怖」時期，政府以什麼名義迫害異議人士？',opts:['鎮壓原住民族運動','肅清日本間諜','清除日治時期的殖民遺緒','以肅清匪諜名義迫害政治異議者'],ans:3,exp:'白色恐怖時期，政府以《懲治叛亂條例》等，以「匪諜」名義大規模逮捕、審判、處決政治異議人士。'},
+    {q:'臺灣首次總統直選是哪一年？',opts:['1987年','1992年','1996年','2000年'],ans:2,exp:'1996年臺灣舉行首次總統直選，李登輝當選，是臺灣民主化的重要里程碑。'},
+    {q:'二二八事件最主要的根本原因是？',opts:['日本人蓄意挑撥','颱風天災引發社會動亂','戰後政府貪腐、省籍矛盾與政治參與受限','原住民族武裝起義'],ans:2,exp:'二二八事件的根本原因包括：戰後政府官員貪腐、通貨膨脹、省籍矛盾（本省人vs外省人）、臺灣人政治參與受到限制等結構性問題。'}
+  ],
+  'ch6-1': [
+    {q:'日治時期最後一次大規模武裝抗日事件是？',opts:['乙未抗日','霧社事件','噍吧哖事件','臺灣民主國抗日'],ans:2,exp:'1915年的噍吧哖事件（西來庵事件）是日治時期規模最大的武裝抗日事件，失敗後臺灣人轉向非武裝抗爭。'},
+    {q:'臺灣議會設置請願運動由誰領導，歷時多久？',opts:['蔣渭水，歷時10年','林獻堂，歷時14年','余清芳，歷時5年','賴和，歷時20年'],ans:1,exp:'臺灣議會設置請願運動由林獻堂等人領導，1921-1934年共歷14年，請願15次，是日治時期最具代表性的政治運動。'},
+    {q:'臺灣文化協會成立的主要目的是？',opts:['發展對日貿易','推動文化啟蒙，提升臺灣人民族意識','組織武裝抗日','爭取臺灣獨立建國'],ans:1,exp:'臺灣文化協會1921年成立，主要活動包括舉辦文化講演會、設立讀報社等，目的是提升臺灣人的文化水準與民族意識。'},
+    {q:'臺灣農民組合的主要訴求是？',opts:['爭取農民投票權','反對製糖會社的剝削，要求合理蔗價','推動土地國有化','廢除日本人的土地優先權'],ans:1,exp:'臺灣農民組合成立於1926年，主要反對製糖會社強制收購甘蔗、壓低蔗價等剝削行為。'},
+    {q:'林獻堂在日治時期的主要貢獻是？',opts:['領導霧社事件武裝起義','創辦臺灣第一所大學','領導臺灣議會設置請願運動','組織臺灣農民組合'],ans:2,exp:'林獻堂是日治時期重要的社會運動領袖，主導臺灣議會設置請願運動，以非武裝方式爭取臺灣人的政治參與權。'}
+  ],
+  'ch6-2': [
+    {q:'二二八事件的直接導火線是？',opts:['日本人撤退造成的混亂','1947年2月27日緝菸血案','美國干涉臺灣內政','原住民族武裝起義'],ans:1,exp:'1947年2月27日，專賣局人員緝私煙時誤傷民眾，引發群眾衝突，成為二二八事件的直接導火線。'},
+    {q:'「黨外運動」的主要特色是？',opts:['組成合法政黨參與選舉','以暴力手段推翻政府','在戒嚴限制下，以黨外身分參選和發行政論雜誌','向外國政府尋求軍事支援'],ans:2,exp:'戒嚴時期禁止組黨，反對人士以「黨外」身分參選、發行政論雜誌（如美麗島雜誌），挑戰一黨統治。'},
+    {q:'美麗島事件（1979年）對臺灣民主化的主要影響是？',opts:['直接導致解嚴','加速民主化進程，辯護律師群後成為政治領袖','造成戒嚴時間延長','促使臺灣加入聯合國'],ans:1,exp:'美麗島事件中，施明德等人的辯護律師（陳水扁、謝長廷等）因此獲得知名度，日後成為民主運動核心，加速了民主化進程。'},
+    {q:'野百合學運（1990年）的主要訴求是？',opts:['廢除戒嚴','廢除萬年國會、推動總統直選','爭取原住民族土地權','反對臺灣加入世界貿易組織'],ans:1,exp:'野百合學運由學生發起，主要訴求包括廢除萬年國會（資深立委退職）、廢除動員戡亂時期臨時條款、召開國是會議、推動民主改革。'},
+    {q:'解嚴後臺灣蓬勃發展的社會運動，不包括下列哪項？',opts:['環保運動','勞工運動','武裝革命運動','婦女運動'],ans:2,exp:'臺灣解嚴後的社會運動以和平方式進行，包括環保、勞工、婦女、原住民族等運動。「武裝革命」不屬於此時期臺灣社會運動的型態。'}
+  ]
+};
+
+// 章末測驗（20題）
+const EXAM_BANK = {
+  'ch1-ex': [
+    {q:'臺灣原住民族屬於哪一語族？',opts:['阿爾泰語族','印歐語族','南島語族','漢藏語族'],ans:2,exp:'臺灣原住民族屬於南島語族（Austronesian）。'},
+    {q:'「臺灣是南島語族原鄉」的論據主要包含哪三方面？',opts:['軍事、政治、外交','語言多樣性、考古遺址、基因研究','人口數量、經濟實力、文化成就','宗教信仰、藝術形式、社會組織'],ans:1,exp:'原鄉假說的三大論據：臺灣南島語言多樣性最高（語言分化時間最長）、有最早的考古遺址、基因研究支持由臺灣向外擴散。'},
+    {q:'清代「番界政策」的實際效果是？',opts:['完全阻止漢人越界','加速了平埔族群的土地流失與漢化','增進漢人與原住民族的和平相處','使原住民族人口大幅增加'],ans:1,exp:'番界雖意在隔離，但漢人不斷越界開墾，番界形同虛設，導致平埔族群土地大量流失並加速漢化。'},
+    {q:'霧社事件（1930年）後，日本對原住民族的統治策略有何轉變？',opts:['完全放棄統治山地原住民族','加強武力鎮壓','由強制武力鎮壓轉向懷柔與同化並重','給予原住民族完全自治'],ans:2,exp:'霧社事件後，日本調整理蕃政策，改以懷柔手段為主，同時推行同化政策。'},
+    {q:'1994年原住民族「正名運動」的成果是？',opts:['獲得土地自治權','官方稱謂由「山胞」正名為「原住民」','政府道歉並賠償','廢除對原住民族的所有限制'],ans:1,exp:'1994年憲法修正，官方稱謂由「山胞」改為「原住民」，1997年進一步確立「原住民族」入憲。'},
+    {q:'阿美族最主要的社會組織特色是？',opts:['父系繼承制','母系社會與年齡階級制','頭目世襲貴族制','平等主義無階級'],ans:1,exp:'阿美族以母系社會著稱，財產由女性繼承，並有嚴格的年齡階級制度。'},
+    {q:'清代漢人移民分為兩大族群，各約佔總人口多少比例？',opts:['閩南50%，客家50%','閩南70%，客家15%','閩南80%，客家10%','閩南60%，客家30%'],ans:1,exp:'清代漢人移民以閩南人（約70%）為主，客家人約佔15%，其餘為其他省份移民。'},
+    {q:'荷蘭人在臺灣的宗教傳播活動中，最重要的成就是？',opts:['建立第一座天主教教堂','創制羅馬字拼音記錄原住民語言','翻譯佛教經典','建立原住民族神學院'],ans:1,exp:'荷蘭傳教士創制新港文書（羅馬字拼音系統），用於記錄平埔族群語言，是重要的文化貢獻。'},
+    {q:'日治時期原住民族面臨的「皇民化」壓力，主要包括？',opts:['被要求搬遷到都市','被強制改說日語、改日式姓名','被禁止從事農業','被要求移民到日本'],ans:1,exp:'皇民化運動強制原住民族說日語、改日式名字、放棄傳統文化，以達成同化目標。'},
+    {q:'下列關於原住民族運動的描述，何者正確？',opts:['發生於日治時期','1980年代起展開，訴求包括正名、土地權、語言復振','由外省族群發起','目標是恢復荷蘭時期的統治制度'],ans:1,exp:'1980年代起，原住民族展開系統性的社會運動，包括正名運動、還我土地運動、語言文化復振等。'},
+    {q:'排灣族與魯凱族的社會組織特色是？',opts:['母系社會','年齡階級制','頭目世襲的階級制度','平等氏族制'],ans:2,exp:'排灣族與魯凱族以貴族頭目的世襲階級制度著稱，社會明顯分為頭目、貴族、平民等階層。'},
+    {q:'達悟族（雅美族）的文化特色是？',opts:['山地農業與狩獵文化','海洋文化與拼板舟','平原農業與水牛耕作','林業採集與游耕'],ans:1,exp:'達悟族居住在蘭嶼，以海洋文化著稱，拼板舟製作與飛魚祭是其重要的文化特色。'},
+    {q:'臺灣原住民族的泛靈信仰主要表現在？',opts:['建造佛教寺廟','透過豐年祭等儀式維繫與祖靈、自然的關係','信奉儒家倫理道德','崇拜基督教的神明'],ans:1,exp:'原住民族的泛靈信仰認為萬物皆有靈，透過豐年祭、小米祭等儀式維繫與祖靈和自然界的關係。'},
+    {q:'「平埔族群」長期面臨的問題，下列何者不屬於？',opts:['語言文化流失','土地遭漢人侵占','未獲官方認定為原住民族','人口過多導致資源短缺'],ans:3,exp:'平埔族群的困境包括：語言文化流失、土地遭侵占、長期未獲政府官方認定等，並非人口過多問題。'},
+    {q:'荷蘭時期對臺灣歷史的主要貢獻，下列何者正確？',opts:['建立第一個漢人政權','確立臺灣與中國大陸的政治連結','將臺灣納入東亞貿易網絡，引進漢人農業技術','推行科舉制度'],ans:2,exp:'荷蘭東印度公司將臺灣納入東亞貿易網絡，並招募漢人農業勞動力，奠定了臺灣農業開發的基礎。'},
+    {q:'清代渡臺禁令中「不得攜眷」的規定，造成什麼社會問題？',opts:['女性地位提高','出現大量單身男性遊民（羅漢腳）','促進閩客族群融合','加速原住民族漢化'],ans:1,exp:'禁止攜帶家眷的規定造成臺灣社會嚴重的男女比例失衡，出現大量「羅漢腳」（單身男性遊民），也是分類械鬥頻繁的原因之一。'},
+    {q:'從歷史脈絡看，臺灣原住民族的政治地位轉變，下列排序何者正確？',opts:['地方會議→番界→霧社事件→正名入憲','正名入憲→霧社事件→地方會議→番界','番界→地方會議→正名入憲→霧社事件','霧社事件→番界→地方會議→正名入憲'],ans:0,exp:'正確時序：荷蘭地方會議（17世紀）→清代番界（17-19世紀）→霧社事件（1930）→正名入憲（1994/1997）。'},
+    {q:'「新港文書」是指什麼？',opts:['荷蘭與清朝簽訂的貿易條約','荷蘭傳教士以羅馬字記錄平埔族語言的文書','清代官府管理原住民族的法令','日本殖民政府的理蕃政策文件'],ans:1,exp:'新港文書是荷蘭傳教士以羅馬字拼音系統記錄平埔族（新港社等）語言的文書，是重要的臺灣史料。'},
+    {q:'臺灣原住民族中，以「紋面」文化著稱的是？',opts:['阿美族與卑南族','泰雅族與賽德克族','排灣族與魯凱族','達悟族與邵族'],ans:1,exp:'泰雅族與賽德克族以紋面文化著稱，紋面象徵成年、勇武與族群認同，也具有祖靈信仰的文化意義。'},
+    {q:'下列關於荷蘭時期臺灣的描述，何者錯誤？',opts:['荷蘭建立熱蘭遮城（今安平古堡）','西班牙也曾短暫占領北臺灣','荷蘭人鼓勵漢人移民來臺從事農業','荷蘭統治以傳播基督教為最主要目的'],ans:3,exp:'荷蘭東印度公司的主要目的是商業利益（貿易利潤），而非傳播基督教。傳教是附帶活動，商業才是核心。'}
+  ],
+  'ch2-ex': [
+    {q:'清代「渡臺禁令」的實際效果為何？',opts:['完全阻止漢人移民','只有少數人偷渡成功','效果有限，大量偷渡者仍來臺','成功維持臺灣穩定秩序'],ans:2,exp:'渡臺禁令效果有限，大量閩粵移民仍以偷渡方式來臺，禁令反而造成男女比例失衡的「羅漢腳」現象。'},
+    {q:'1949年隨國民政府遷臺的「外省人」，主要來自哪裡？',opts:['只來自廣東省','主要來自江浙一帶','來自中國大陸各省份','主要來自福建省'],ans:2,exp:'外省人約120萬，來自中國大陸各省份，語言文化背景多元，並非單一省份。'},
+    {q:'臺灣引進外籍移工的主要背景是？',opts:['彌補戰爭損失的勞動力','配合聯合國的全球勞動力政策','臺灣3K產業勞動力嚴重不足','外籍移工薪資比臺灣勞工便宜50%以上'],ans:2,exp:'1980年代臺灣經濟發展，本地勞動力不足，特別是骯髒、危險、辛苦的3K產業，因此1989年起開放引進外籍勞工。'},
+    {q:'「眷村」文化中，最突出的特色是？',opts:['強調單一省份的文化認同','融合大陸各省文化的多元大雜院特色','維持純正的中原文化傳統','與臺灣本地文化完全隔離'],ans:1,exp:'眷村融合各省方言、飲食、習俗，形成獨特的多元文化空間，是外省族群的集體記憶象徵。'},
+    {q:'「漳泉械鬥」是指哪兩個群體之間的衝突？',opts:['漳州人與泉州人','閩南人與客家人','漢人與原住民族','日本人與臺灣人'],ans:0,exp:'漳泉械鬥是清代臺灣最常見的分類械鬥之一，源於同為閩南人的漳州移民和泉州移民之間的競爭與衝突。'},
+    {q:'臺灣「四大族群」的說法，主要由誰提出並加以推廣？',opts:['日治時期的總督府','1990年代李登輝政府','清代的閩浙總督','中華民國政府在1949年後立即確立'],ans:1,exp:'「四大族群」的概念在1990年代李登輝執政時期逐漸形成政策論述，用以建構多元共融的臺灣認同。'},
+    {q:'外籍移工在臺灣的法律地位，與「新住民」的最大差別是？',opts:['外籍移工薪資較高','新住民以跨國婚姻為主，可取得居留或國籍；外籍移工為工作簽證，不易取得國籍','外籍移工受到較多法律保護','新住民只來自東南亞'],ans:1,exp:'新住民以跨國婚姻身份來臺，可取得居留乃至國籍；外籍移工則持工作簽證，以勞動合約為主，取得國籍途徑不同。'},
+    {q:'清代漢人渡臺後，「分類械鬥」的根本原因是？',opts:['語言差異是唯一原因','爭奪土地、水源與商業利益，加上語言文化差異','清廷故意挑撥漢人不同群體','日本人策動的分裂行動'],ans:1,exp:'分類械鬥的根本原因是不同祖籍群體為爭奪有限的土地、水源和商業利益，語言文化差異加劇了彼此的不信任。'},
+    {q:'「灣生」是指什麼群體？',opts:['日治時期在臺灣出生的日本人','臺灣光復後出生的第一代臺灣人','清代從大陸移民的第一代移民','在臺工作的東南亞勞工'],ans:0,exp:'灣生是指日治時期在臺灣出生的日本人後代，日本戰敗後被遣返日本，但對臺灣有深厚的情感連結。'},
+    {q:'下列關於新住民的描述，何者錯誤？',opts:['主要透過跨國婚姻來臺','多來自中國大陸與東南亞','面臨語言障礙與文化適應問題','在臺灣的法律地位與本國公民完全相同'],ans:3,exp:'新住民雖可申請歸化，但歸化後才取得公民權利，在此之前法律地位與本國公民並不完全相同。'},
+    {q:'從荷蘭招募漢人來臺，到現代「四大族群」的形成，下列描述臺灣移民歷史的說法，何者最為準確？',opts:['臺灣移民歷史單一，以閩南人為主','臺灣是一個在不同時期接納不同移民群體的多元移民社會','臺灣的移民都是自願移民，沒有強迫性的人口移動','臺灣的族群衝突在現代已完全消失'],ans:1,exp:'臺灣自史前時代即有多元族群，歷經原住民族、漢人移民、日本殖民、外省遷台、東南亞移工與新住民等不同時期的人口移動，是典型的多元移民社會。'},
+    {q:'清代臺灣社會男女比例嚴重失衡，主要原因是？',opts:['女性死亡率較高','渡臺禁令禁止攜帶家眷','戰亂導致男性人口減少','原住民族吸納了大量漢人女性'],ans:1,exp:'渡臺禁令中禁止攜帶家眷的規定，造成臺灣移民社會嚴重的男多女少現象。'},
+    {q:'日治時期日本人在臺灣社會的地位象徵，下列何者正確？',opts:['日本人普遍從事基層勞動','日臺人民在法律上完全平等','日本人擔任統治階層，享有法律和社會特權','日本人和臺灣人通婚比例很高'],ans:2,exp:'日治時期存在明顯的殖民等級制度，日本人多擔任官僚、教師、企業主等，在法律和社會地位上享有特權。'},
+    {q:'「新住民」在臺灣面臨的主要挑戰，不包括下列哪項？',opts:['語言障礙','文化適應','社會歧視與偏見','缺乏從事農業的土地'],ans:3,exp:'新住民面臨的主要挑戰包括語言障礙、文化適應困難、社會偏見等，缺乏農業土地並非其主要挑戰。'},
+    {q:'臺灣「客家人」主要從中國大陸的哪個地區移民而來？',opts:['福建南部（閩南）','廣東東部（粵東）','山東、河北一帶','四川、湖南一帶'],ans:1,exp:'客家人主要來自廣東東部（粵東）及福建西部，以客家語（Hakka）為共同語言，與閩南人在語言和部分文化上有所不同。'},
+    {q:'從歷史角度看，臺灣多元族群的形成，最主要的推動因素是？',opts:['臺灣本島人口的自然增殖','不同時期的移民潮與政治歷史事件','外國政府的強制移民政策','氣候因素吸引各地人口遷入'],ans:1,exp:'臺灣多元族群的形成，主要源於不同歷史時期的移民潮（荷蘭時期、清代、日治、戰後遷台、近代新住民）以及各種政治歷史事件。'},
+    {q:'二次大戰後，在臺日本人（含灣生）約有多少人被遣返？',opts:['約10萬人','約30萬人','約50萬人','約100萬人'],ans:2,exp:'日本戰敗後，約50萬在臺日本人（含官員、軍人、移民）被遣返日本。'},
+    {q:'清代臺灣商業組織「郊」的主要功能是？',opts:['管理地方水利工程','負責臺灣與大陸之間的貿易','訓練地方武裝力量','主持宗教廟宇活動'],ans:1,exp:'「郊」是清代臺灣的商業組織，主要負責臺灣與福建之間的兩岸貿易，類似商業公會的功能。'},
+    {q:'「眷村」文化在解嚴後面臨的主要變化是？',opts:['人口大量增加','被大規模拆除或改建，文化逐漸消失','成為外國觀光景點','被政府認定為世界文化遺產'],ans:1,exp:'解嚴後，隨著老兵凋零、土地利用改變，眷村大量被拆除改建，眷村文化逐漸消失，部分轉型為文化園區保存。'},
+    {q:'綜合臺灣移民歷史，下列哪個說法最能描述臺灣社會的核心特質？',opts:['同質性高的單一民族社會','歷經多波移民、包容多元文化的移民社會','與外界完全隔絕的封閉社會','以衝突為主調的族群社會'],ans:1,exp:'臺灣的歷史就是一部移民史，從史前時代的南島語族，到各時期的漢人移民、日本殖民者、外省遷台者及現代新住民，形成高度多元的移民社會。'}
+  ],
+  'ch3-ex': [
+    {q:'荷蘭時期臺灣的主要出口商品是？',opts:['茶葉與樟腦','鹿皮與蔗糖','稻米與絲綢','木材與藥材'],ans:1,exp:'荷蘭時期主要出口鹿皮（銷往日本）與蔗糖，荷蘭人將臺灣納入東亞貿易網絡。'},
+    {q:'清代「北米南糖」格局中，「糖」主要產自哪個地區？',opts:['淡水河流域','彰化以北平原','嘉南平原','臺東縱谷'],ans:2,exp:'嘉南平原氣候適宜種植甘蔗，是清代臺灣的主要蔗糖產地，「南糖」就是指這個地區的蔗糖生產。'},
+    {q:'1860年開港通商後，哪個港口因茶葉貿易而特別繁榮？',opts:['打狗（高雄）','安平（臺南）','淡水','雞籠（基隆）'],ans:2,exp:'淡水是北臺灣的主要港口，開港後因茶葉出口貿易大幅成長，帶動北部地區的繁榮，改變了臺灣南重北輕的經濟格局。'},
+    {q:'日治時期「嘉南大圳」的主要功能是？',opts:['提供工廠用水','為嘉南平原提供農業灌溉用水','排除洪水','供應都市自來水'],ans:1,exp:'嘉南大圳由八田與一設計，1930年竣工，引烏山頭水庫之水灌溉嘉南平原，使原本乾旱貧瘠的土地成為良田。'},
+    {q:'戰後「耕者有其田」政策的主要影響是？',opts:['增加地主的土地收益','將土地從地主轉移給農民，消滅了傳統地主階級','政府收歸土地國有','促使農民移居都市'],ans:1,exp:'耕者有其田（1953）徵收地主超額土地放領給佃農，地主以四大公司股票補償，有效消滅傳統大地主階級，穩定農村社會。'},
+    {q:'臺灣在「出口擴張」時期（1960-70年代）的主要做法是？',opts:['大量進口外國商品','推動土地改革','設立加工出口區，吸引外資發展製造業','以重工業取代輕工業'],ans:2,exp:'1960-70年代，政府設立加工出口區（如高雄加工出口區），提供優惠條件吸引外資，發展勞力密集的出口製造業。'},
+    {q:'「臺灣經濟奇蹟」指的是臺灣在戰後創造的高速經濟成長，最主要的啟動因素是？',opts:['豐富的天然資源','美援與土地改革奠定的穩定基礎','外籍勞工大量輸入','日本殖民遺留的工業基礎'],ans:1,exp:'戰後美國援助（美援）提供資金與技術，加上土地改革穩定農村、釋出剩餘農業勞動力，是「臺灣經濟奇蹟」的重要啟動因素。'},
+    {q:'清代臺灣樟腦產業的特色是？',opts:['由漢人自由競爭生產','主要供臺灣本地消費','在開港通商後成為重要出口品，並有外商介入','由清廷壟斷專賣'],ans:2,exp:'樟腦是臺灣特產，在1860年開港通商後成為三大出口品之一，外商洋行積極介入樟腦貿易，獲利豐厚。'},
+    {q:'日治時期「農業臺灣、工業日本」政策後期（1930年代後）如何調整？',opts:['完全維持原有農業政策','因應戰爭需求，在臺灣發展軍需工業','轉向以臺灣為製造業中心','廢除蔗糖產業，改種其他作物'],ans:1,exp:'1930年代，因對外擴張戰爭的軍需需求，日本在臺灣推動工業化，建立軍事工業，改變了原有的「農業臺灣」定位。'},
+    {q:'新竹科學工業園區設立於哪一年，代表臺灣進入哪個發展階段？',opts:['1970年，出口擴張','1980年，產業升級','1990年，知識經濟','1960年，進口替代'],ans:1,exp:'新竹科學工業園區成立於1980年，是臺灣進入「產業升級」階段的重要象徵，培育了半導體等高科技產業。'},
+    {q:'鄭氏時期「屯田制度」的主要目的是？',opts:['發展對外貿易','讓軍隊自給自足、開墾土地','建立農民武裝力量','推廣農業技術給原住民族'],ans:1,exp:'鄭氏政權推行屯田制度，讓軍隊在農閒時耕種，達到軍民自給自足的目標，同時也擴大了漢人農業開發的範圍。'},
+    {q:'清代「郊商」的主要角色是？',opts:['管理原住民族貿易','負責臺灣與大陸之間的兩岸貿易','壟斷臺灣島內的糧食買賣','為清廷收取農業稅'],ans:1,exp:'郊商是清代臺灣的商業組織，主要負責臺灣與福建之間的兩岸貿易，如三郊（北郊、南郊、糖郊）等。'},
+    {q:'開港通商後，哪個城市因茶葉貿易興起，逐漸取代臺南成為臺灣的貿易中心？',opts:['高雄','基隆','臺北（大稻埕）','彰化'],ans:2,exp:'開港後，大稻埕（今臺北大同區）因茶葉貿易迅速發展，外商洋行雲集，逐漸成為北臺灣的商業中心。'},
+    {q:'「三七五減租」政策規定地租最高不得超過年收穫量的多少比例？',opts:['20%','30%','37.5%','50%'],ans:2,exp:'三七五減租（1949）規定地租不得超過年收穫量的37.5%，保障佃農的基本生活，是土地改革的第一步。'},
+    {q:'日治時期縱貫鐵路完工於哪一年？',opts:['1895年','1908年','1920年','1935年'],ans:1,exp:'縱貫鐵路（基隆至高雄）於1908年全線通車，大幅提升臺灣南北交通效率，對農業與工業發展具有重要意義。'},
+    {q:'臺灣「加工出口區」設立的地點是？',opts:['臺北汐止','新竹竹北','高雄','臺中豐原'],ans:2,exp:'臺灣第一個加工出口區設立於高雄（1966年），提供稅務優惠，吸引外資，是出口擴張政策的核心。'},
+    {q:'臺灣半導體產業的代表性企業是？',opts:['台塑化','台積電（TSMC）','中鋼','中油'],ans:1,exp:'臺積電（台灣積體電路製造股份有限公司）成立於1987年，是全球最重要的晶圓代工廠，是臺灣知識經濟時代的象徵。'},
+    {q:'清代臺灣的農業發展，哪項說法最正確？',opts:['主要由政府統一規劃管理','以漢人移民的私人開墾為主要動力','原住民族主導了全部的農業開墾','日本人在清代已開始投資農業'],ans:1,exp:'清代臺灣農業發展主要依靠漢人移民的私人努力，透過開墾「番界」土地、引入水利設施，逐漸擴大耕地面積。'},
+    {q:'日治時期改良的「蓬萊米」對臺灣有何意義？',opts:['取代了臺灣傳統作物甘蔗','成為日本市場重要的米種，提升稻米生產價值','促進臺灣農民的糧食自給自足','導致臺灣糧食出口大幅減少'],ans:1,exp:'蓬萊米是日治時期改良的稻米品種，口感符合日本人喜好，大量銷往日本，提升了臺灣稻米的商業價值。'},
+    {q:'從整體歷史來看，臺灣的經濟發展歷程最顯著的特色是？',opts:['一直依賴農業，未能成功工業化','由農業社會轉型為工業、服務業社會，創造了「臺灣經濟奇蹟」','主要依靠外國投資，缺乏本土產業','在各階段始終維持同樣的產業結構'],ans:1,exp:'臺灣經濟發展的核心特色是成功的產業轉型：從農業到輕工業、重工業，再到高科技與知識經濟，這種靈活轉型創造了「臺灣經濟奇蹟」。'}
+  ],
+  'ch4-ex': [
+    {q:'「媽祖」信仰源自哪種最初的需求？',opts:['農業豐收的祈禱','海上航行的保護','戰爭勝利的祈求','消除瘟疫的信仰'],ans:1,exp:'媽祖最初是海神，早期漢人移民需渡過危險的臺灣海峽，因此特別需要海上保護神。'},
+    {q:'日治時期「寺廟整理運動」主要發生在哪個時期？',opts:['日本剛占領臺灣的1895年','1920年代文化協會時期','1937年皇民化運動之後','二次大戰結束前夕'],ans:2,exp:'寺廟整理運動是1937年後皇民化運動的一環，目的是推行神道教，消滅臺灣本土信仰。'},
+    {q:'臺灣宗教「混融性」的具體表現，下列何者正確？',opts:['每個廟宇只供奉一種宗教的神明','不同宗教間劇烈衝突','同一廟宇供奉佛道儒多種神明，不同信仰和平共存','政府規定人民只能信奉一種宗教'],ans:2,exp:'臺灣宗教混融性的典型表現是同一廟宇供奉多種神明，民眾可同時參與不同宗教活動，界線模糊，和平共存。'},
+    {q:'被稱為「臺灣新文學之父」的是？',opts:['沈光文','賴和','楊逵','陳澄波'],ans:1,exp:'賴和（1894-1943）是日治時期新文學運動的旗手，首先以白話文創作反映臺灣社會現實，被尊稱為臺灣新文學之父。'},
+    {q:'「臺展三少年」在臺灣美術史的意義是？',opts:['第一批赴日留學的臺灣藝術家','首屆臺灣美術展覽會入選的三位年輕本土畫家','首批學習西洋油畫的臺灣人','創立臺灣第一所美術學校的三位藝術家'],ans:1,exp:'臺展三少年（林玉山、陳進、郭雪湖）在1927年首屆臺展中入選，象徵臺灣本土美術人才的崛起與肯定。'},
+    {q:'陳澄波在二二八事件中的遭遇是？',opts:['被迫流亡海外','遭到槍決','被解除畫家職務','作品全部被政府沒收'],ans:1,exp:'陳澄波在1947年二二八事件中被捕後槍決，其作品長期受到壓制，直到解嚴後才逐漸獲得重新評價與平反。'},
+    {q:'1970年代鄉土文學論戰後，臺灣文學的發展趨勢是？',opts:['回歸中國古典文學','更加關注臺灣本土社會與生活','轉向純粹的藝術實驗','大量譯介西方現代文學'],ans:1,exp:'鄉土文學論戰促使臺灣文學更加關注本土，強調書寫臺灣土地與人民的生活，是文學本土化的重要轉折點。'},
+    {q:'清代臺灣的主要文學形式是？',opts:['白話小說','古典漢文學（詩文）','原住民族口傳文學','日語創作'],ans:1,exp:'清代臺灣以古典漢文學為主，詩社林立，知識分子以詩文唱和為主要文化活動。'},
+    {q:'荷蘭時期基督教傳入臺灣，最重要的文化遺產是？',opts:['建立了臺灣第一所大學','以羅馬字記錄原住民族語言（新港文書）','引入西洋繪畫藝術','翻譯了孔子的儒家經典'],ans:1,exp:'荷蘭傳教士創制新港文書，以羅馬字記錄平埔族語言，是臺灣最早的文字紀錄之一，也是珍貴的歷史語言材料。'},
+    {q:'「王爺」信仰的歷史轉變是？',opts:['從山神轉變為海神','從瘟神轉變為保境安民神','從天神轉變為地神','從戰神轉變為農神'],ans:1,exp:'王爺信仰起源於瘟神崇拜，漢人移民祈求王爺驅除瘟疫、保佑平安，後來演變為地方保境安民的神明。'},
+    {q:'日治時期引入臺灣的主要視覺藝術類型是？',opts:['中國傳統水墨畫','西洋美術（油畫等）','原住民族傳統藝術','日本浮世繪'],ans:1,exp:'日治時期，西洋美術技法（油畫、水彩等）透過日本引入臺灣，影響了一代本土藝術家，並透過臺展加以推廣。'},
+    {q:'解嚴後（1987年後）臺灣文學最顯著的特色是？',opts:['回歸傳統古典文學形式','多元主體聲音興起（女性、原住民族、各族群文學）','政府主導文學創作方向','以反共文學為主流'],ans:1,exp:'解嚴後，原本被壓抑的多元聲音獲得解放，女性文學、原住民族文學、族群文學、同志文學等百花齊放。'},
+    {q:'土地公（福德正神）信仰在臺灣社會的特色是？',opts:['只在南部流傳','需要特定家族才能祭拜','遍及全臺，是農業社會中最普遍的地方守護神','主要是原住民族的信仰對象'],ans:1,exp:'土地公是農業社會的地方守護神，土地公廟遍及臺灣各地，是最普遍的民間信仰之一，與農業、土地、財富信仰密切相關。'},
+    {q:'日治時期皇民化運動對臺灣宗教最主要的影響是？',opts:['促進了不同宗教之間的交流','強制推行神道教，打壓本土信仰','完全消滅了臺灣的民間信仰','引入了伊斯蘭教'],ans:1,exp:'皇民化運動強制推行神道教，要求民眾參拜神社，寺廟整理運動拆除漢人廟宇，但民間信仰以地下方式存續。'},
+    {q:'賴和的文學作品主要關注哪些社會議題？',opts:['帝王將相的歷史','殖民統治下臺灣庶民的生活處境','浪漫主義的個人情感','純藝術的形式實驗'],ans:1,exp:'賴和以臺灣人的生活為書寫對象，透過文學反映殖民統治下農民、知識分子等庶民的真實處境，具有社會關懷的人道精神。'},
+    {q:'臺灣「多元文化」形成的最主要原因是？',opts:['臺灣地理上的孤立導致文化獨自發展','不同族群（原住民族、漢人移民、日本殖民、外省遷台）帶來各自的文化，在臺灣交融共存','政府積極推動文化多元化政策','外國文化入侵取代了本土文化'],ans:1,exp:'臺灣多元文化是歷史積累的結果：原住民族各族文化、漢人移民帶來的閩客文化、日本殖民影響、外省族群文化，在此土地交織融合。'},
+    {q:'「混融性」宗教文化在臺灣社會中扮演什麼角色？',opts:['加劇宗教衝突','促進不同族群間的社會凝聚與文化融合','導致宗教信仰的淡化','被政府利用作為政治工具'],ans:1,exp:'臺灣宗教的混融性使不同族群能找到共同的信仰空間，廟會活動成為社區凝聚的場所，宗教在某種程度上發揮了社會整合功能。'},
+    {q:'下列關於「原住民族文學」在解嚴後發展的描述，何者正確？',opts:['以漢語書寫，完全融入主流文學','以族語書寫，完全排除漢語','以漢語或族語書寫，反映原住民族的歷史記憶與當代處境','由政府主導，書寫國家認同主題'],ans:2,exp:'解嚴後原住民族文學蓬勃發展，作家以漢語或族語創作，反映族群歷史、文化認同、土地情感及當代社會困境。'},
+    {q:'臺灣文學從「反共文學」到「鄉土文學」的轉變，最主要的社會背景是？',opts:['戒嚴解除，言論自由恢復','1970年代的中美斷交等外交挫折促使知識分子回歸本土關懷','臺灣加入聯合國帶來的信心','政府主動推動本土化文化政策'],ans:1,exp:'1970年代外交挫折（中美斷交、退出聯合國）引發知識界的自我反省，促使文學從追求反共意識形態或西化藝術，轉向關注臺灣本土的土地與人民。'},
+    {q:'綜觀臺灣多元文化的發展，下列哪項描述最為貼切？',opts:['各族群文化完全融合，成為統一的「臺灣文化」','各族群維持完全獨立，彼此隔絕','臺灣形成了在主體多元並存的前提下，持續交流融合的文化生態','外來文化完全取代了所有本土文化傳統'],ans:2,exp:'臺灣文化的核心特質是「多元共存、持續交融」——各族群文化既保有其獨特性，又在歷史長河中相互影響、交流融合，形成臺灣獨特的文化樣貌。'}
+  ],
+  'ch5-ex': [
+    {q:'荷蘭人在臺灣建立的主要據點是？',opts:['熱蘭遮城（今安平古堡）','普羅民遮城（赤崁樓）','竹塹城（新竹）','府城（臺南市區）'],ans:0,exp:'荷蘭人1624年在臺灣南部建立熱蘭遮城（今台南安平古堡）作為統治中心，後又建普羅民遮城（赤崁樓）。'},
+    {q:'鄭成功驅逐荷蘭人的時間是？',opts:['1624年','1644年','1662年','1683年'],ans:2,exp:'1662年鄭成功率軍攻打熱蘭遮城，荷蘭長官揆一投降，結束荷蘭在臺灣的統治。'},
+    {q:'清代臺灣初期的行政設置是？',opts:['設臺灣省','設臺灣府，隸屬福建省','設臺灣縣，直隸中央','設臺灣道，獨立管轄'],ans:1,exp:'1684年清廷設臺灣府，隸屬福建省管轄，採「一府三縣」的行政架構。'},
+    {q:'「牡丹社事件」（1874年）為何促使清廷改變治臺政策？',opts:['日軍佔領了全臺灣','揭示清廷對臺灣控制力薄弱，主權岌岌可危','臺灣原住民族主動尋求日本保護','清廷收到外交壓力',],ans:1,exp:'日本以琉球漂民在牡丹社被殺為由出兵臺灣，清廷無法有效抗議，暴露主權危機，促使清廷轉為積極治臺。'},
+    {q:'臺灣建省（1885年）的首任巡撫是誰？',opts:['沈葆楨','丁日昌','劉銘傳','岑毓英'],ans:2,exp:'劉銘傳是臺灣建省後的首任巡撫，推動現代化建設（鐵路、電報、新式教育等），被視為臺灣現代化的奠基者。'},
+    {q:'日治時期「臺灣總督」的權力特色是？',opts:['只有行政權，無軍事指揮權','行政、立法、司法、軍事大權一身','權力受日本帝國議會嚴格監督','只能管理日本人，無法干涉臺灣人事務'],ans:1,exp:'臺灣總督集行政、立法、司法、軍事大權於一身，可發布具有法律效力的「律令」，被稱為「土皇帝」。'},
+    {q:'二二八事件後，造成臺灣社會哪種長遠影響？',opts:['促進閩客族群的快速融合','造成臺灣菁英大量死傷，留下深刻族群創傷','推動了民主化改革','消除了省籍矛盾'],ans:1,exp:'二二八事件中大量臺灣菁英（醫師、律師、知識分子等）遇難，留下深刻的族群創傷與歷史傷痛，影響臺灣社會數十年。'},
+    {q:'臺灣戒嚴期間（1949-1987年）的主要特徵，下列何者錯誤？',opts:['限制人民集會結社自由','禁止組織政黨（一黨專政）','保障新聞媒體的完全自由','軍法可審判一般平民'],ans:2,exp:'戒嚴期間新聞媒體受到嚴格審查，言論管制是戒嚴體制的核心特徵之一，並非保障媒體自由。'},
+    {q:'臺灣民主化歷程中，「首次政黨輪替」發生在哪一年？',opts:['1987年','1992年','1996年','2000年'],ans:3,exp:'2000年陳水扁當選總統，民進黨首次執政，結束國民黨長達五十多年的執政，是臺灣首次政黨輪替。'},
+    {q:'西班牙在臺灣的統治時間與地點是？',opts:['1624-1662年，南臺灣','1626-1642年，北臺灣（雞籠、淡水）','1895-1945年，全臺灣','1683-1895年，中臺灣'],ans:1,exp:'西班牙1626年占領北臺灣的雞籠（基隆）與淡水，1642年被荷蘭人從臺灣驅逐，統治時間約16年。'},
+    {q:'鄭氏政權（明鄭）的政治主張是？',opts:['建立臺灣共和國','反清復明，恢復明朝統治','尋求與清朝和平共存','與西方國家建立貿易同盟'],ans:1,exp:'鄭成功建立明鄭政權以「反清復明」為政治號召，奉南明正朔，以臺灣為基地圖謀反攻大陸。'},
+    {q:'清廷為何初期對臺灣採消極態度？',opts:['臺灣氣候惡劣，無法開發','臺灣缺乏自然資源','認為臺灣是化外之地，治理成本高，又擔心成為反清基地','臺灣距離大陸太近，無法有效防衛'],ans:2,exp:'清廷視臺灣為「化外之地」，治理成本高、收益有限，又擔心臺灣成為反清勢力的基地，因此採最低限度管理。'},
+    {q:'日治時期「保甲制度」的特色是？',opts:['由臺灣人自治管理','以連坐責任讓鄰里互相監督，輔助警察管控','主要管理日本移民','促進臺灣農業生產'],ans:1,exp:'保甲制度要求以家戶為單位，相互連保擔保，若有人違法，保內其他人連坐。是殖民統治利用民間力量進行社會控制的機制。'},
+    {q:'1895年《馬關條約》對臺灣的影響是？',opts:['臺灣獲得自治地位','清廷將臺灣割讓給日本','臺灣成為英國殖民地','臺灣永久中立化'],ans:1,exp:'1895年甲午戰爭後，清廷與日本簽訂《馬關條約》，將臺灣及澎湖割讓給日本，開始長達50年的日本殖民統治。'},
+    {q:'從荷西到清治，臺灣政治地位的變化如何影響原住民族？',opts:['原住民族政治地位逐漸提升','原住民族在各統治時期都受到平等對待','原住民族在不同政權下持續面臨土地流失與文化同化壓力','原住民族在清代獲得完全自治'],ans:2,exp:'從荷蘭的地方會議、鄭氏的屯田開墾、清代的番界崩壞，到日治的理蕃政策，原住民族在歷代統治下持續面臨土地被侵占與文化被壓制的困境。'},
+    {q:'「白色恐怖」的主要特徵是？',opts:['以宗教異端為迫害對象','政府以肅清「匪諜」名義大規模迫害政治異議者','外國政府對臺灣的政治干預','民間社會的自發性政治暴力'],ans:1,exp:'白色恐怖時期（約1950年代），政府以《懲治叛亂條例》等，以「匪諜」名義大規模迫害政治異議人士，造成社會恐懼。'},
+    {q:'日治時期現代制度的引入，對臺灣社會最長遠的影響是？',opts:['使臺灣人完全日本化','建立了現代國家治理的基礎制度（戶籍、法律、公衛、教育）','增加了臺灣農業生產','消滅了臺灣的傳統文化'],ans:1,exp:'日治時期引入的現代制度（戶籍、警察、法律、公共衛生、教育體系等），建立了現代國家治理的基礎，這些制度在戰後被中華民國政府繼承沿用。'},
+    {q:'臺灣民主轉型完成的象徵事件是？',opts:['1987年解嚴','1992年國會全面改選','1996年首次總統直選','2000年首次政黨輪替'],ans:2,exp:'1996年首次總統直選是臺灣民主轉型的重要里程碑，象徵人民直接選擇最高領導人的民主權利確立。雖然後來的政黨輪替也很重要，但直選通常被視為民主化完成的象徵。'},
+    {q:'從長期歷史來看，臺灣在亞太地區的地緣位置有何重要性？',opts:['臺灣地理偏僻，歷史上很少引起外部關注','臺灣位於東亞海上交通要道，歷史上吸引荷、西、日等列強爭奪','臺灣地形崎嶇，阻礙了對外交通','臺灣豐富的礦產資源是各方覬覦的原因'],ans:1,exp:'臺灣位於東亞海上交通要衝，連接東北亞與東南亞，是大航海時代以來各方（荷蘭、西班牙、日本）爭奪的戰略位置，這一地緣重要性深刻影響了臺灣的歷史命運。'},
+    {q:'從歷史整體來看，臺灣政治地位的演變反映了什麼規律？',opts:['臺灣始終是中國的一個省份','臺灣的政治地位隨外部強權的興衰而不斷變動','臺灣人一直掌握自身的政治命運','臺灣從未與外部世界發生政治聯繫'],ans:1,exp:'從荷西競逐、明鄭抗清、清朝納入版圖、日本殖民統治，到戰後中華民國管轄，臺灣的政治地位始終與外部強權的興衰密切相關，被動地承受歷史浪潮的衝擊。'}
+  ],
+  'ch6-ex': [
+    {q:'日治時期最後一次武裝抗日事件是？',opts:['1895年乙未抗日','1915年噍吧哖事件','1930年霧社事件','1937年皇民化抵抗'],ans:1,exp:'1915年的噍吧哖事件（西來庵事件）是日治時期規模最大的武裝抗日事件，此後臺灣人轉向非武裝政治運動。'},
+    {q:'臺灣文化協會成立於哪一年，由誰創立？',opts:['1919年，林獻堂','1921年，蔣渭水','1926年，余清芳','1934年，賴和'],ans:1,exp:'臺灣文化協會於1921年由蔣渭水等人創立，是日治時期重要的文化啟蒙運動組織。'},
+    {q:'臺灣議會設置請願運動最終的結果是？',opts:['成功設立了臺灣議會','日本政府接受了部分請求','未能成功，但喚醒了臺灣人的政治意識','被日本政府強制鎮壓，領導人被處決'],ans:2,exp:'請願運動歷時14年共15次，最終未能成功設立臺灣議會，但喚醒了臺灣人的政治自覺，為後來的社會運動奠定基礎。'},
+    {q:'二二八事件的導火線是？',opts:['臺灣人發動武裝起義','1947年2月27日的緝菸血案引發民眾衝突','外省人攻擊本省人的事件','日本遺留部隊引發的衝突'],ans:1,exp:'1947年2月27日，專賣局人員緝私煙時誤傷民眾、射殺旁觀者，次日群眾抗議遭鎮壓，事件逐步擴大為全島性衝突。'},
+    {q:'「黨外運動」的主要形式是？',opts:['武裝革命','組建合法政黨','以黨外身分參選和發行政論雜誌','向聯合國申訴'],ans:2,exp:'戒嚴時期禁止組黨，黨外人士以無黨籍身分參選，並透過發行《自由中國》、《美麗島》等政論雜誌，挑戰一黨專政。'},
+    {q:'美麗島事件的辯護律師群，後來對臺灣政治有何影響？',opts:['全數移民海外','成為民主運動的核心領袖','被司法追究責任','轉而支持國民黨'],ans:1,exp:'陳水扁、謝長廷等辯護律師因案件而獲得知名度，日後成為民主運動核心，多人擔任重要政治職位。'},
+    {q:'野百合學運（1990年）的主要訴求包括哪些？',opts:['廢除戒嚴與軍事管制','廢除萬年國會、廢除動員戡亂時期臨時條款','反對核能發電','爭取加入聯合國'],ans:1,exp:'野百合學運的主要訴求：解散國民大會、廢除動員戡亂時期臨時條款、召開國是會議，核心是要求終結威權體制。'},
+    {q:'臺灣「白色恐怖」時期，政府主要以什麼法律名義迫害異議人士？',opts:['《刑法》普通刑事罪','《懲治叛亂條例》肅清匪諜','《集會遊行法》非法集會','《出版法》非法出版'],ans:1,exp:'白色恐怖時期主要使用《懲治叛亂條例》（1949-1991）及《戡亂時期檢肅匪諜條例》，以「匪諜」名義逮捕、審判異議人士。'},
+    {q:'解嚴後（1987年後）臺灣最重要的社會運動，不包括哪項？',opts:['環保運動','勞工運動','武裝推翻政府','原住民族運動'],ans:2,exp:'臺灣解嚴後的社會運動以和平、民主的方式進行，並無武裝革命行動，包括環保、勞工、婦女、原住民族、學生等多種運動。'},
+    {q:'臺灣議會設置請願運動與霧社事件，最大的差異是？',opts:['請願運動規模更大','霧社事件是非武裝抗爭，請願運動是武裝抗爭','請願運動是非武裝政治運動，霧社事件是武裝起義','兩者都是針對日本殖民政府的武裝抗爭'],ans:2,exp:'臺灣議會設置請願運動是以合法請願為手段的非武裝政治運動；霧社事件是賽德克族對日本的武裝起義，兩者性質截然不同。'},
+    {q:'二二八事件的「根本原因」，下列何者最為完整？',opts:['只是偶發的民族衝突','官員貪腐、經濟崩潰、省籍矛盾、政治參與受限等結構性問題','完全是緝菸事件引起的偶發衝突','由中共在幕後策動的武裝起義'],ans:1,exp:'二二八事件的根本原因是戰後政府官員貪腐腐敗、通貨膨脹、物資短缺、本省人與外省人的省籍矛盾、臺灣人政治參與受限等結構性積怨。'},
+    {q:'日治時期農民運動（臺灣農民組合）的主要訴求是？',opts:['廢除稅制，農民不需繳稅','反對製糖會社壓低蔗價的剝削行為','要求日本給予農民選舉權','爭取農業技術引進'],ans:1,exp:'臺灣農民組合成立於1926年，主要訴求是反對製糖會社強制收購甘蔗、壓低蔗價，爭取農民應有的公平對待。'},
+    {q:'蔣渭水創立哪個政治組織？',opts:['臺灣議會期成同盟會','臺灣文化協會','臺灣民眾黨','臺灣農民組合'],ans:2,exp:'蔣渭水於1927年創立臺灣民眾黨，是臺灣史上第一個合法的政治組織，後遭日本當局解散。'},
+    {q:'臺灣戒嚴（1949-1987年）的歷史評價，下列何者最客觀？',opts:['完全是必要的，保護了臺灣免於共產主義侵略','完全錯誤，毫無正面效果','在某種程度上確保了政治穩定，但以嚴重侵害人權為代價','戒嚴期間臺灣人民享有充分的自由'],ans:2,exp:'戒嚴的歷史評價兩面性：一方面政治穩定有助於經濟發展，另一方面以嚴重侵害人民自由、人權為代價，白色恐怖造成無數悲劇，是必須正視的歷史傷痛。'},
+    {q:'「林獻堂」在日治時期的歷史地位是？',opts:['領導霧社事件武裝起義的原住民族頭目','創辦臺灣文化協會的文化運動領袖','領導臺灣議會設置請願運動的政治運動家','主導臺灣農民組合的農運領袖'],ans:2,exp:'林獻堂是日治時期最重要的政治運動領袖，以非武裝方式主導臺灣議會設置請願運動，爭取臺灣人參政權。'},
+    {q:'從整體看，日治時期社會運動的演變趨勢是？',opts:['由非武裝轉向武裝','由武裝抗日轉向非武裝政治社會運動','始終以武裝鬥爭為主','由政治運動轉向宗教運動'],ans:1,exp:'日治時期社會運動的演變：初期武裝抵抗（乙未抗日到噍吧哖事件）→轉向非武裝政治運動（文化協會、請願運動）→農工運動興起，是主要趨勢。'},
+    {q:'解嚴後，「原住民族運動」的主要成就是？',opts:['原住民族獲得武裝自衛權','正名入憲（1997年）、土地權爭取獲得部分保障','恢復日治時期的土地制度','完全解決了原住民族的土地問題'],ans:1,exp:'1997年「原住民族」正式入憲，相關立法也逐步建立，是原住民族運動的重要成就，但土地權利的完整恢復至今仍是持續努力的課題。'},
+    {q:'1987年解嚴對臺灣社會最直接的影響是？',opts:['立即實現總統直選','各類社會運動與公民社會活動獲得合法空間','臺灣立即與中國大陸統一','外籍勞工大量引進'],ans:1,exp:'解嚴後，集會結社、言論出版自由逐步開放，壓抑已久的各種社會運動（環保、勞工、婦女、原住民族等）如雨後春筍般湧現。'},
+    {q:'「美麗島事件」（1979年）得名自？',opts:['發生地點在美麗島','以《美麗島》雜誌社為核心的黨外人士在高雄遭鎮壓','臺灣別稱「美麗島（Formosa）」，因此命名','事件主謀名叫美麗'],ans:1,exp:'《美麗島》是當時發行的黨外政論雜誌，1979年12月10日，以雜誌社為核心的黨外人士在高雄舉辦國際人權日遊行，遭到鎮壓，故稱「美麗島事件」。'},
+    {q:'從日治社會運動到戰後民主運動，臺灣人追求的核心訴求是？',opts:['恢復清朝統治','追求政治參與、自治與人權保障','建立與中國大陸統一的政府','獲得日本的承認與保護'],ans:1,exp:'無論是日治時期的請願運動、臺灣文化協會，還是戰後的黨外運動、美麗島事件，臺灣人民一貫的核心訴求都是政治參與權、自治與基本人權的保障。'}
+  ]
+};
+
+// ============================================================
+// 影片資源
+// ============================================================
+const VIDEOS = [
+  {title:'歷史思維與史料判讀入門',unit:'序篇',url:'https://www.youtube.com/watch?v=zrK2x7ws-4U',thumb:'🔍',duration:'約45分鐘'},
+  {title:'臺灣原住民族：南島語族與多元文化',unit:'第一章',url:'https://www.youtube.com/watch?v=qIFRSqplI9o',thumb:'🗿',duration:'約30分鐘'},
+  {title:'原住民族運動與正名歷程',unit:'第一章',url:'https://www.youtube.com/watch?v=zrK2x7ws-4U',thumb:'✊',duration:'約25分鐘'},
+  {title:'臺灣移民史：從渡臺禁令到眷村文化',unit:'第二章',url:'https://www.youtube.com/watch?v=2HvR3hiIwLU',thumb:'🚢',duration:'約35分鐘'},
+  {title:'臺灣經濟史：從鹿皮到半導體',unit:'第三章',url:'https://www.youtube.com/watch?v=iSCm35evia4',thumb:'💰',duration:'約40分鐘'},
+  {title:'臺灣宗教文化：媽祖、王爺與多元信仰',unit:'第四章',url:'https://www.youtube.com/watch?v=qIFRSqplI9o',thumb:'🏯',duration:'約28分鐘'},
+  {title:'臺灣政治史：從荷蘭到民主化',unit:'第五章',url:'https://www.youtube.com/watch?v=2HvR3hiIwLU',thumb:'🏛️',duration:'約50分鐘'},
+  {title:'二二八事件與白色恐怖：歷史的傷痕',unit:'第六章',url:'https://www.youtube.com/watch?v=zrK2x7ws-4U',thumb:'📜',duration:'約35分鐘'},
+  {title:'臺灣民主運動：從黨外到解嚴',unit:'第六章',url:'https://www.youtube.com/watch?v=qIFRSqplI9o',thumb:'🗳️',duration:'約40分鐘'}
+];
+
+// ============================================================
+// localStorage 資料管理
+// ============================================================
+const KEY = 'lingting_history';
+function getData(){return JSON.parse(localStorage.getItem(KEY)||'{"completedUnits":[],"unlockedUnits":["intro-1"],"scores":{},"studyDays":[],"wrongQuestions":[],"tasksDone":[]}');}
+function saveData(d){localStorage.setItem(KEY,JSON.stringify(d));}
+
+function recordStudyDay(){
+  const d=getData();
+  const today=new Date().toISOString().split('T')[0];
+  if(!d.studyDays.includes(today)){d.studyDays.push(today);saveData(d);}
+}
+
+// ============================================================
+// 頁面切換
+// ============================================================
+let currentPage='overview';
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navMap={overview:0,tasks:1,units:2,quiz:3,wrong:4,videos:5,report:6,calendar:7};
+  const navItems=document.querySelectorAll('.nav-item');
+  if(navMap[name]!==undefined)navItems[navMap[name]].classList.add('active');
+  currentPage=name;
+  if(name==='overview')renderOverview();
+  if(name==='tasks')renderTasks();
+  if(name==='units')renderUnits();
+  if(name==='quiz')renderQuizSelect();
+  if(name==='wrong')renderWrong();
+  if(name==='videos')renderVideos();
+  if(name==='report')renderReport();
+  if(name==='calendar')renderCalendar();
+  if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+
+// ============================================================
+// 今日總覽
+// ============================================================
+function renderOverview(){
+  const d=getData();
+  const today=new Date();
+  const months=['1','2','3','4','5','6','7','8','9','10','11','12'];
+  const weekdays=['日','一','二','三','四','五','六'];
+  document.getElementById('todayMonth').textContent=months[today.getMonth()]+'月';
+  document.getElementById('todayDay').textContent=today.getDate();
+  document.getElementById('todayWeekday').textContent='週'+weekdays[today.getDay()];
+  const day=today.getDay();
+  if(day===1){document.getElementById('todaySubject').textContent='📜 今天是歷史學習日！';document.getElementById('todayTask').textContent='目標：完成本週2節進度';}
+  else{document.getElementById('todaySubject').textContent='今天不是歷史課';document.getElementById('todayTask').textContent='可以複習錯題或預習下次內容！';}
+  const scores=Object.values(d.scores||{});
+  document.getElementById('ovStudyDays').textContent=d.studyDays.length;
+  document.getElementById('ovCompleted').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('ovAvgScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  updateSidebarProgress();
+  renderPending();
+}
+
+function renderPending(){
+  const d=getData();
+  const all=getAllSections();
+  const pending=all.filter(u=>!(d.completedUnits||[]).includes(u.id)).slice(0,3);
+  const el=document.getElementById('pendingList');
+  if(pending.length===0){el.innerHTML='<div style="color:var(--text-secondary);font-size:0.85rem;text-align:center;padding:20px;">✨ 太棒了！沒有未完成的任務</div>';return;}
+  el.innerHTML=pending.map(u=>`<div class="task-item" onclick="startReading('${u.id}')"><div class="task-check">📖</div><div class="task-text">${u.name}</div><div class="task-badge">待完成</div></div>`).join('');
+}
+
+function getAllSections(){
+  const arr=[];
+  CHAPTERS.forEach(ch=>ch.units.forEach(u=>{if(u.type==='section')arr.push(u);}));
+  return arr;
+}
+
+function updateSidebarProgress(){
+  const d=getData();
+  const pct=Math.round(((d.completedUnits||[]).length/TOTAL_SECTIONS)*100);
+  document.getElementById('sidebarProg').textContent='整體進度 '+pct+'%';
+  document.getElementById('sidebarFill').style.width=pct+'%';
+}
+
+// ============================================================
+// 每日任務
+// ============================================================
+function renderTasks(){
+  const d=getData();
+  const sections=getAllSections();
+  const el=document.getElementById('taskList');
+  el.innerHTML=sections.map(u=>{
+    const done=(d.completedUnits||[]).includes(u.id);
+    return`<div class="task-item ${done?'done':''}" onclick="toggleTask('${u.id}')">
+      <div class="task-check">${done?'✓':''}</div>
+      <div class="task-text">${u.name}</div>
+      ${done?'<span class="task-badge">✅ 完成</span>':'<span class="task-badge">待完成</span>'}
+    </div>`;
+  }).join('');
+}
+
+function toggleTask(id){
+  const d=getData();
+  if((d.completedUnits||[]).includes(id)){showNotif('這節已完成！點擊節次可重新閱讀。');}
+  else{startReading(id);}
+}
+
+// ============================================================
+// 單元導覽
+// ============================================================
+function renderUnits(){
+  const d=getData();
+  const el=document.getElementById('chapterList');
+  el.innerHTML=CHAPTERS.map(ch=>{
+    const sects=ch.units.filter(u=>u.type==='section');
+    const done=sects.filter(u=>(d.completedUnits||[]).includes(u.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    const units=ch.units.map(u=>{
+      const isSection=u.type==='section';
+      const isDone=(d.completedUnits||[]).includes(u.id);
+      const isUnlocked=(d.unlockedUnits||[]).includes(u.id)||(u.type==='exam'&&isExamUnlocked(ch.id,d));
+      const icon=isDone?'✅':(isUnlocked?'📖':'🔒');
+      const cls=isDone?'unit-done':(isUnlocked?'unit-reading':'unit-locked');
+      const score=isSection&&d.scores&&d.scores[u.id]?`<span class="unit-score">${d.scores[u.id]}%</span>`:'';
+      return`<div class="unit-item" onclick="${isUnlocked||u.type==='exam'?`startUnit('${u.id}','${u.type}')`:''};"><div class="unit-status ${cls}">${icon}</div><div class="unit-info"><div class="unit-name">${u.name}</div><div class="unit-meta">${isSection?'重點整理 + 5題測驗':'章末20題綜合測驗'}</div></div>${score}</div>`;
+    }).join('');
+    return`<div class="chapter-item" id="ch-${ch.id}">
+      <div class="chapter-header" onclick="toggleChapter('${ch.id}')">
+        <div class="chapter-num">${ch.icon}</div>
+        <div class="chapter-info"><div class="chapter-name">${ch.name}</div><div class="chapter-prog">${done}/${sects.length} 節完成</div></div>
+        <div class="chapter-arrow">›</div>
+      </div>
+      <div class="chapter-bar"><div class="chapter-bar-fill" style="width:${pct}%"></div></div>
+      <div class="unit-list">${units}</div>
+    </div>`;
+  }).join('');
+}
+
+function isExamUnlocked(chId,d){
+  const ch=CHAPTERS.find(c=>c.id===chId);
+  if(!ch)return false;
+  const sects=ch.units.filter(u=>u.type==='section');
+  return sects.every(u=>(d.completedUnits||[]).includes(u.id));
+}
+
+function toggleChapter(id){
+  document.getElementById('ch-'+id).classList.toggle('open');
+}
+
+function startUnit(id,type){
+  if(type==='section')startReading(id);
+  else startQuiz(id);
+}
+
+// ============================================================
+// 閱讀頁面
+// ============================================================
+let currentReadingId='';
+function startReading(id){
+  const content=READING_CONTENT[id];
+  if(!content){showNotif('內容準備中...');return;}
+  currentReadingId=id;
+  document.getElementById('readingChapterLabel').textContent=content.chapter;
+  document.getElementById('readingTitle').innerHTML=`<span>${content.title}</span>`;
+  document.getElementById('readingContent').innerHTML=content.content;
+  document.getElementById('readCheck').checked=false;
+  document.getElementById('unlockBtn').classList.remove('show');
+  const d=getData();
+  const alreadyDone=(d.completedUnits||[]).includes(id);
+  const confirmEl=document.getElementById('readingConfirm');
+  if(alreadyDone){
+    confirmEl.style.display='none';
+    document.getElementById('unlockBtn').textContent='✅ 已完成！重新作答測驗';
+    document.getElementById('unlockBtn').classList.add('show');
+  }else{
+    confirmEl.style.display='flex';
+  }
+  showPage('reading');
+  recordStudyDay();
+}
+
+function checkReadConfirm(){
+  const checked=document.getElementById('readCheck').checked;
+  document.getElementById('unlockBtn').classList.toggle('show',checked);
+}
+
+function unlockQuiz(){
+  const d=getData();
+  if(!(d.unlockedUnits||[]).includes(currentReadingId)){
+    d.unlockedUnits=d.unlockedUnits||[];
+    d.unlockedUnits.push(currentReadingId);
+    saveData(d);
+  }
+  startQuiz(currentReadingId);
+}
+
+// ============================================================
+// 測驗系統
+// ============================================================
+let currentQuiz={id:'',questions:[],current:0,correct:0,wrong:[],isExam:false};
+
+function renderQuizSelect(){
+  const d=getData();
+  const el=document.getElementById('quizSelect');
+  const items=[];
+  CHAPTERS.forEach(ch=>{
+    ch.units.forEach(u=>{
+      const isSection=u.type==='section';
+      const isDone=(d.completedUnits||[]).includes(u.id);
+      const isUnlocked=(d.unlockedUnits||[]).includes(u.id)||(u.type==='exam'&&isExamUnlocked(ch.id,d));
+      const score=isSection&&d.scores&&d.scores[u.id];
+      const status=!isUnlocked?'status-locked':score?'status-passed':'status-ready';
+      const statusTxt=!isUnlocked?'🔒 尚未解鎖':score?`✅ ${score}%`:'📝 可作答';
+      items.push(`<div class="quiz-card ${!isUnlocked?'locked':''}" onclick="${isUnlocked?`startQuiz('${u.id}')`:''};"><div class="quiz-card-icon">${isSection?'📝':'📋'}</div><div class="quiz-card-name">${u.name}</div><div class="quiz-card-meta">${isSection?'5題小節測驗':'20題章末測驗'}</div><div class="quiz-card-status ${status}">${statusTxt}</div></div>`);
+    });
+  });
+  el.innerHTML=items.join('');
+}
+
+function startQuiz(id){
+  const isExam=id.endsWith('-ex');
+  const bank=isExam?EXAM_BANK[id]:QUIZ_BANK[id];
+  if(!bank){showNotif('題庫載入中...');return;}
+  const shuffled=[...bank].sort(()=>Math.random()-0.5);
+  currentQuiz={id,questions:shuffled,current:0,correct:0,wrong:[],isExam};
+  showPage('quizing');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q=currentQuiz.questions[currentQuiz.current];
+  const total=currentQuiz.questions.length;
+  const cur=currentQuiz.current+1;
+  document.getElementById('quizLabel').textContent=`第${cur}題`;
+  document.getElementById('quizCounter').textContent=`${cur}/${total}`;
+  document.getElementById('quizProgFill').style.width=(cur/total*100)+'%';
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('optionsList').innerHTML=q.opts.map((o,i)=>`<div class="option" id="opt-${i}" onclick="selectAnswer(${i})"><div class="opt-label">${'ABCD'[i]}</div><span>${o}</span></div>`).join('');
+  document.getElementById('explainBox').classList.remove('show');
+  document.getElementById('nextBtn').style.display='none';
+}
+
+function selectAnswer(idx){
+  const q=currentQuiz.questions[currentQuiz.current];
+  document.querySelectorAll('.option').forEach(o=>o.classList.add('disabled'));
+  const opts=document.querySelectorAll('.option');
+  opts[q.ans].classList.add('correct');
+  if(idx!==q.ans){
+    opts[idx].classList.add('wrong');
+    currentQuiz.wrong.push({...q,unitId:currentQuiz.id});
+  }else{
+    currentQuiz.correct++;
+  }
+  const exp=document.getElementById('explainBox');
+  document.getElementById('explainText').textContent=q.exp;
+  exp.classList.add('show');
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('nextBtn').textContent=currentQuiz.current+1<currentQuiz.questions.length?'下一題 →':'查看結果';
+}
+
+function nextQuestion(){
+  if(currentQuiz.current+1<currentQuiz.questions.length){
+    currentQuiz.current++;
+    renderQuestion();
+  }else{
+    showResult();
+  }
+}
+
+function showResult(){
+  const total=currentQuiz.questions.length;
+  const pct=Math.round(currentQuiz.correct/total*100);
+  const passed=pct>=80;
+  document.getElementById('resultScore').textContent=pct+'分';
+  document.getElementById('resultScore').className='result-score '+(passed?'result-pass':'result-fail');
+  document.getElementById('resultMsg').textContent=passed?'🎉 太棒了！通過了！繼續保持！':'😅 還差一點！錯題要重新作答喔！';
+  document.getElementById('resultCorrect').textContent=currentQuiz.correct;
+  document.getElementById('resultTotal').textContent=total;
+  document.getElementById('resultPct').textContent=pct+'%';
+  const d=getData();
+  d.scores=d.scores||{};
+  if(!d.scores[currentQuiz.id]||pct>d.scores[currentQuiz.id])d.scores[currentQuiz.id]=pct;
+  if(passed&&!currentQuiz.isExam){
+    d.completedUnits=d.completedUnits||[];
+    if(!d.completedUnits.includes(currentQuiz.id))d.completedUnits.push(currentQuiz.id);
+    unlockNextUnit(currentQuiz.id,d);
+  }
+  if(currentQuiz.wrong.length>0){
+    d.wrongQuestions=d.wrongQuestions||[];
+    currentQuiz.wrong.forEach(wq=>{
+      if(!d.wrongQuestions.find(w=>w.q===wq.q))d.wrongQuestions.push(wq);
+    });
+  }
+  saveData(d);
+  document.getElementById('retryBtn').style.display=currentQuiz.wrong.length>0?'block':'none';
+  showPage('result');
+}
+
+function unlockNextUnit(id,d){
+  const allUnits=[];
+  CHAPTERS.forEach(ch=>ch.units.forEach(u=>allUnits.push({...u,chId:ch.id})));
+  const idx=allUnits.findIndex(u=>u.id===id);
+  if(idx>=0&&idx+1<allUnits.length){
+    const next=allUnits[idx+1];
+    if(next.type==='section'){
+      d.unlockedUnits=d.unlockedUnits||[];
+      if(!d.unlockedUnits.includes(next.id))d.unlockedUnits.push(next.id);
+    }
+  }
+}
+
+function retryWrong(){
+  if(currentQuiz.wrong.length===0)return;
+  currentQuiz={...currentQuiz,questions:currentQuiz.wrong,current:0,correct:0,wrong:[]};
+  showPage('quizing');
+  renderQuestion();
+}
+
+// ============================================================
+// 錯題本
+// ============================================================
+function renderWrong(){
+  const d=getData();
+  const wqs=d.wrongQuestions||[];
+  const el=document.getElementById('wrongList');
+  if(wqs.length===0){el.innerHTML='<div class="empty-state"><div class="empty-icon">🎯</div><div>還沒有錯題！繼續保持！</div></div>';return;}
+  el.innerHTML='<div class="wrong-list">'+wqs.map((q,i)=>`<div class="wrong-item"><div class="wrong-from">錯題 #${i+1}</div><div class="wrong-q">${q.q}</div><div class="wrong-answer">✅ 正確答案：${q.opts[q.ans]}</div><button class="wrong-retry-btn" onclick="retryWrongItem(${i})">重新作答</button></div>`).join('')+'</div>';
+}
+
+function retryWrongItem(idx){
+  const d=getData();
+  const q=d.wrongQuestions[idx];
+  currentQuiz={id:'wrong-retry',questions:[q],current:0,correct:0,wrong:[],isExam:false};
+  showPage('quizing');
+  renderQuestion();
+}
+
+// ============================================================
+// 影片資源
+// ============================================================
+function renderVideos(){
+  const el=document.getElementById('videoGrid');
+  el.innerHTML=VIDEOS.map(v=>`<a class="video-card" href="${v.url}" target="_blank"><div class="video-thumb">${v.thumb}</div><div class="video-info"><div class="video-title">${v.title}</div><div class="video-unit">📌 ${v.unit}</div><div class="video-duration">⏱ ${v.duration}</div></div></a>`).join('');
+}
+
+// ============================================================
+// 學習報表
+// ============================================================
+function renderReport(){
+  const d=getData();
+  const scores=Object.values(d.scores||{});
+  document.getElementById('rpDays').textContent=d.studyDays.length;
+  document.getElementById('rpUnits').textContent=(d.completedUnits||[]).length+'/'+TOTAL_SECTIONS;
+  document.getElementById('rpScore').textContent=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length)+'%':'-';
+  const el=document.getElementById('reportUnitList');
+  el.innerHTML=CHAPTERS.map(ch=>{
+    const sects=ch.units.filter(u=>u.type==='section');
+    const done=sects.filter(u=>(d.completedUnits||[]).includes(u.id)).length;
+    const pct=sects.length?Math.round((done/sects.length)*100):0;
+    return`<div class="up-item"><div class="up-name">${ch.name.replace(/第.章：/,'')}</div><div class="up-bar"><div class="up-fill" style="width:${pct}%"></div></div><div class="up-pct">${pct}%</div></div>`;
+  }).join('');
+}
+
+// ============================================================
+// 學習日曆
+// ============================================================
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+function renderCalendar(){
+  const d=getData();
+  const title=calYear+'年'+(calMonth+1)+'月';
+  document.getElementById('calTitle').textContent=title;
+  const grid=document.getElementById('calGrid');
+  const dayLabels=['日','一','二','三','四','五','六'];
+  let html=dayLabels.map(l=>`<div class="cal-day-label">${l}</div>`).join('');
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<firstDay;i++)html+=`<div class="cal-day"></div>`;
+  for(let day=1;day<=daysInMonth;day++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===day;
+    const isStudy=(d.studyDays||[]).includes(dateStr);
+    const date=new Date(calYear,calMonth,day);
+    const weekday=date.getDay();
+    const isScheduled=weekday===1&&calYear===2026&&(calMonth===6||calMonth===7);
+    let cls='cal-day current-month';
+    if(isToday)cls+=' today';
+    else if(isStudy)cls+=' study-day';
+    else if(isScheduled)cls+=' scheduled';
+    html+=`<div class="${cls}">${day}</div>`;
+  }
+  grid.innerHTML=html;
+}
+
+function prevMonth(){if(calMonth===0){calMonth=11;calYear--;}else calMonth--;renderCalendar();}
+function nextMonth(){if(calMonth===11){calMonth=0;calYear++;}else calMonth++;renderCalendar();}
+
+// ============================================================
+// 通知
+// ============================================================
+function showNotif(msg){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ============================================================
+// 初始化
+// ============================================================
+// 登入時檢查未完成提示
+window.addEventListener('load',()=>{
+  const d=getData();
+  const pending=getAllSections().filter(u=>!(d.completedUnits||[]).includes(u.id));
+  if(pending.length>0){
+    setTimeout(()=>showNotif(`📚 還有 ${pending.length} 節未完成，加油！`),1000);
+  }
+  renderOverview();
+  renderCalendar();
+});
+</script>
+</body>
+</html>

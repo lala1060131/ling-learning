@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翎庭學霸養成系統｜社會科</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --bg-deep: #0d0b1a;
+    --bg-card: #1a1630;
+    --bg-hover: #241e42;
+    --purple-1: #7c3aed;
+    --purple-2: #9f67f7;
+    --purple-light: #c4b5fd;
+    --gold-1: #f59e0b;
+    --gold-2: #fbbf24;
+    --gold-light: #fde68a;
+    --history-color: #ef4444;
+    --history-dark: #991b1b;
+    --history-glow: rgba(239,68,68,0.3);
+    --geo-color: #10b981;
+    --geo-dark: #065f46;
+    --geo-glow: rgba(16,185,129,0.3);
+    --civics-color: #3b82f6;
+    --civics-dark: #1e3a8a;
+    --civics-glow: rgba(59,130,246,0.3);
+    --text-primary: #f8f4ff;
+    --text-secondary: #a89bc2;
+    --border: rgba(124,58,237,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景星點效果 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(245,158,11,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(124,58,237,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  /* 頂部標題區 */
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .crown {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 20px rgba(245,158,11,0.6));
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .title {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-light), var(--purple-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.15em;
+    font-weight: 300;
+  }
+
+  .divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-1), transparent);
+    margin: 20px auto;
+  }
+
+  /* 進度總覽 */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* 三大科目按鈕 */
+  .subjects {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .subject-card {
+    display: block;
+    text-decoration: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 28px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .subject-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 20px;
+  }
+
+  .subject-card:hover {
+    transform: translateY(-4px);
+    border-color: transparent;
+  }
+
+  .subject-card:hover::before { opacity: 1; }
+
+  .subject-card:active { transform: scale(0.98); }
+
+  /* 歷史 */
+  .subject-history { border-left: 4px solid var(--history-color); }
+  .subject-history::before {
+    background: linear-gradient(135deg, var(--history-glow), transparent);
+  }
+  .subject-history:hover {
+    box-shadow: 0 8px 32px var(--history-glow), 0 0 0 1px var(--history-color);
+  }
+
+  /* 地理 */
+  .subject-geo { border-left: 4px solid var(--geo-color); }
+  .subject-geo::before {
+    background: linear-gradient(135deg, var(--geo-glow), transparent);
+  }
+  .subject-geo:hover {
+    box-shadow: 0 8px 32px var(--geo-glow), 0 0 0 1px var(--geo-color);
+  }
+
+  /* 公民 */
+  .subject-civics { border-left: 4px solid var(--civics-color); }
+  .subject-civics::before {
+    background: linear-gradient(135deg, var(--civics-glow), transparent);
+  }
+  .subject-civics:hover {
+    box-shadow: 0 8px 32px var(--civics-glow), 0 0 0 1px var(--civics-color);
+  }
+
+  .card-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .subject-icon {
+    font-size: 2.8rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px currentColor);
+  }
+
+  .subject-info { flex: 1; }
+
+  .subject-name {
+    font-size: clamp(1.3rem, 4vw, 1.7rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .history-text { color: var(--history-color); }
+  .geo-text { color: var(--geo-color); }
+  .civics-text { color: var(--civics-color); }
+
+  .subject-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.08);
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1s ease;
+  }
+
+  .history-bar { background: linear-gradient(90deg, var(--history-dark), var(--history-color)); }
+  .geo-bar { background: linear-gradient(90deg, var(--geo-dark), var(--geo-color)); }
+  .civics-bar { background: linear-gradient(90deg, var(--civics-dark), var(--civics-color)); }
+
+  .progress-text {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .arrow {
+    font-size: 1.5rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .subject-card:hover .arrow { transform: translateX(6px); }
+
+  /* 今日任務提示 */
+  .today-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 0.85rem;
+    color: var(--gold-1);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .today-items {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .today-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+
+  .today-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* 底部版權 */
+  .footer {
+    text-align: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer p {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+  }
+
+  /* 手機優化 */
+  @media (max-width: 480px) {
+    .container { padding: 24px 16px 40px; }
+    .header { margin-bottom: 32px; }
+    .subject-card { padding: 20px 18px; }
+    .card-inner { gap: 14px; }
+    .subject-icon { font-size: 2.2rem; }
+    .overview { gap: 8px; }
+    .stat-card { padding: 12px 8px; }
+    .stat-num { font-size: 1.5rem; }
+  }
+
+  /* 動畫 */
+  .subject-card { animation: slideUp 0.5s ease both; }
+  .subject-card:nth-child(1) { animation-delay: 0.1s; }
+  .subject-card:nth-child(2) { animation-delay: 0.2s; }
+  .subject-card:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- 標題 -->
+  <div class="header">
+    <div class="crown">👑</div>
+    <h1 class="title">翎庭學霸養成系統</h1>
+    <p class="subtitle">社會科｜高一 108課綱｜暑假衝刺版</p>
+    <div class="divider"></div>
+  </div>
+
+  <!-- 總進度統計 -->
+  <div class="overview" id="overviewStats">
+    <div class="stat-card">
+      <div class="stat-num" id="totalDays">0</div>
+      <div class="stat-label">學習天數</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="totalUnits">0</div>
+      <div class="stat-label">完成節數</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="avgScore">-</div>
+      <div class="stat-label">平均正確率</div>
+    </div>
+  </div>
+
+  <!-- 三大科目入口 -->
+  <div class="subjects">
+
+    <a class="subject-card subject-history" href="history.html">
+      <div class="card-inner">
+        <div class="subject-icon">📜</div>
+        <div class="subject-info">
+          <div class="subject-name history-text">歷史</div>
+          <div class="subject-meta">三民版｜高一上｜序篇＋6章13節</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar history-bar" id="historyProgress" style="width:0%"></div>
+          </div>
+          <div class="progress-text" id="historyText">尚未開始</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </a>
+
+    <a class="subject-card subject-geo" href="geography.html">
+      <div class="card-inner">
+        <div class="subject-icon">🌏</div>
+        <div class="subject-info">
+          <div class="subject-name geo-text">地理</div>
+          <div class="subject-meta">龍騰版｜高一上｜5章14節</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar geo-bar" id="geoProgress" style="width:0%"></div>
+          </div>
+          <div class="progress-text" id="geoText">尚未開始</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </a>
+
+    <a class="subject-card subject-civics" href="civics.html">
+      <div class="card-inner">
+        <div class="subject-icon">⚖️</div>
+        <div class="subject-info">
+          <div class="subject-name civics-text">公民與社會</div>
+          <div class="subject-meta">龍騰版｜高一上｜2單元7子單元</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar civics-bar" id="civicsProgress" style="width:0%"></div>
+          </div>
+          <div class="progress-text" id="civicsText">尚未開始</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- 今日任務 -->
+  <div class="today-section">
+    <div class="section-title">📅 本週課表</div>
+    <div class="today-items">
+      <div class="today-item">
+        <div class="today-dot" style="background:var(--history-color)"></div>
+        <span><strong>週一</strong>｜歷史 2節</span>
+      </div>
+      <div class="today-item">
+        <div class="today-dot" style="background:var(--geo-color)"></div>
+        <span><strong>週三</strong>｜地理 2節</span>
+      </div>
+      <div class="today-item">
+        <div class="today-dot" style="background:var(--civics-color)"></div>
+        <span><strong>週五</strong>｜公民與社會 2節</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 版權 -->
+  <div class="footer">
+    <p>Designed by CHIEN, HSIAO-CHUAN｜版權所有 © 2026</p>
+  </div>
+
+</div>
+
+<script>
+  // 讀取各科進度
+  function loadProgress() {
+    const subjects = [
+      { key: 'history', totalUnits: 13, progressEl: 'historyProgress', textEl: 'historyText' },
+      { key: 'geography', totalUnits: 14, progressEl: 'geoProgress', textEl: 'geoText' },
+      { key: 'civics', totalUnits: 7, progressEl: 'civicsProgress', textEl: 'civicsText' },
+    ];
+
+    let totalCompleted = 0;
+    let totalScores = [];
+    let studyDays = new Set();
+
+    subjects.forEach(s => {
+      const data = JSON.parse(localStorage.getItem(`lingting_${s.key}`) || '{}');
+      const completed = data.completedUnits || [];
+      const scores = data.scores || [];
+      const days = data.studyDays || [];
+
+      completed.forEach(u => totalCompleted++);
+      scores.forEach(sc => totalScores.push(sc));
+      days.forEach(d => studyDays.add(d));
+
+      const pct = Math.round((completed.length / s.totalUnits) * 100);
+      document.getElementById(s.progressEl).style.width = pct + '%';
+      document.getElementById(s.textEl).textContent =
+        completed.length === 0 ? '尚未開始' : `已完成 ${completed.length}/${s.totalUnits} 節`;
+    });
+
+    // 統計
+    document.getElementById('totalDays').textContent = studyDays.size;
+    document.getElementById('totalUnits').textContent = totalCompleted;
+    if (totalScores.length > 0) {
+      const avg = Math.round(totalScores.reduce((a, b) => a + b, 0) / totalScores.length);
+      document.getElementById('avgScore').textContent = avg + '%';
+    }
+  }
+
+  loadProgress();
+</script>
+</body>
+</html>
