@@ -414,7 +414,7 @@
         <div class="subject-icon">⚖️</div>
         <div class="subject-info">
           <div class="subject-name civics-text">公民與社會</div>
-          <div class="subject-meta">龍騰版｜高一上｜2單元7子單元</div>
+          <div class="subject-meta">龍騰版2單元＋三民版第5–7課</div>
           <div class="progress-bar-wrap">
             <div class="progress-bar civics-bar" id="civicsProgress" style="width:0%"></div>
           </div>
@@ -458,7 +458,7 @@
     const subjects = [
       { key: 'history', totalUnits: 13, progressEl: 'historyProgress', textEl: 'historyText' },
       { key: 'geography', totalUnits: 14, progressEl: 'geoProgress', textEl: 'geoText' },
-      { key: 'civics', totalUnits: 7, progressEl: 'civicsProgress', textEl: 'civicsText' },
+      { key: 'civics', totalUnits: 10, progressEl: 'civicsProgress', textEl: 'civicsText' },
     ];
 
     let totalCompleted = 0;
@@ -468,7 +468,7 @@
     subjects.forEach(s => {
       const data = JSON.parse(localStorage.getItem(`lingting_${s.key}`) || '{}');
       const completed = data.completedUnits || [];
-      const scores = data.scores || [];
+      const scores = Object.values(data.scores || {});
       const days = data.studyDays || [];
 
       completed.forEach(u => totalCompleted++);
